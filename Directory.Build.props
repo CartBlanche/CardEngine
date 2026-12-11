@@ -10,6 +10,7 @@
     <Product>CardEngine</Product>
     <Copyright>Copyright © 2026 CartBlanche</Copyright>
     <PackageLicenseExpression>MS-PL</PackageLicenseExpression>
+    <PackageIcon>icon-128.png</PackageIcon>
     <PackageProjectUrl>https://github.com/CartBlanche/CardEngine</PackageProjectUrl>
     <RepositoryUrl>https://github.com/CartBlanche/CardEngine.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
@@ -27,6 +28,7 @@
   </PropertyGroup>
 
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
+    <None Include="$(MSBuildThisFileDirectory)branding\icon-128.png" Pack="true" PackagePath="\" Visible="false" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.404" PrivateAssets="All" />
   </ItemGroup>
 </Project>
