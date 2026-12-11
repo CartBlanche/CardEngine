@@ -60,6 +60,13 @@ namespace CardEngine.Fx
             Step(deltaSeconds, hovered: true, selected: true, tiltTarget: tilt, rollTarget: roll);
         }
 
+        /// <summary>Sets the lean and sway directly (a scripted pose such as an intro animation), skipping the easing.</summary>
+        public void Snap(Vector2 tilt, float roll)
+        {
+            Tilt = tilt;
+            Roll = roll;
+        }
+
         /// <summary>Eases toward the targets. <paramref name="tiltTarget"/> only matters while hovered.</summary>
         public void Step(float deltaSeconds, bool hovered, bool selected, Vector2 tiltTarget, float rollTarget = 0f)
         {
@@ -148,6 +155,20 @@ namespace CardEngine.Fx
         public static CardQuadCorners Project(Rectangle rect, float lift, Vector2 tilt, Matrix transform, int viewportWidth, int viewportHeight,
                                               float maxTiltDegrees = MaxTiltDegrees, float distance = CameraDistance, float roll = 0f)
         {
+            var clip = new Vector4[4];
+            var pixels = new Vector2[4];
+            var ws = new float[4];
+            ProjectInto(clip, pixels, ws, rect, lift, tilt, transform, viewportWidth, viewportHeight, maxTiltDegrees, distance, roll);
+            return new CardQuadCorners { Clip = clip, Pixels = pixels, W = ws };
+        }
+
+        /// <summary>
+        /// The same projection as <see cref="Project"/> but written into caller-owned arrays of four (no allocation), for
+        /// per-frame drawing. <paramref name="pixels"/> and <paramref name="w"/> may be null when not needed.
+        /// </summary>
+        public static void ProjectInto(Vector4[] clip, Vector2[] pixels, float[] w, Rectangle rect, float lift, Vector2 tilt, Matrix transform,
+                                       int viewportWidth, int viewportHeight, float maxTiltDegrees = MaxTiltDegrees, float distance = CameraDistance, float roll = 0f)
+        {
             float cx = rect.X + rect.Width / 2f;
             float cy = rect.Y + rect.Height / 2f - lift;
             float hw = rect.Width / 2f, hh = rect.Height / 2f;
@@ -159,30 +180,25 @@ namespace CardEngine.Fx
 
             // The in-plane sway turns the card about its centre before it leans.
             float cosRoll = (float)Math.Cos(roll), sinRoll = (float)Math.Sin(roll);
-            Vector2 Rolled(float lx, float ly) => new Vector2(lx * cosRoll - ly * sinRoll, lx * sinRoll + ly * cosRoll);
-            var local = new[] { Rolled(-hw, -hh), Rolled(hw, -hh), Rolled(hw, hh), Rolled(-hw, hh) };
-            var clip = new Vector4[4];
-            var pixels = new Vector2[4];
-            var ws = new float[4];
 
             for (int i = 0; i < 4; i++)
             {
-                float x = local[i].X, y = local[i].Y;
+                float lx = (i == 0 || i == 3) ? -hw : hw;
+                float ly = (i < 2) ? -hh : hh;
+                float x = lx * cosRoll - ly * sinRoll, y = lx * sinRoll + ly * cosRoll;
                 float z = x * sinYaw + y * sinPitch;        // positive z is away from the viewer
-                float w = Math.Max(0.2f, 1f + z / distance);
-                var basePoint = new Vector2(cx + x * cosYaw / w, cy + y * cosPitch / w);
+                float wi = Math.Max(0.2f, 1f + z / distance);
+                var basePoint = new Vector2(cx + x * cosYaw / wi, cy + y * cosPitch / wi);
 
                 Vector2 px = Vector2.Transform(basePoint, transform);
                 float ndcX = px.X / viewportWidth * 2f - 1f;
                 float ndcY = 1f - px.Y / viewportHeight * 2f;
 
                 // The position is already divided by w, so multiply it back for the GPU's perspective-correct interpolation.
-                clip[i] = new Vector4(ndcX * w, ndcY * w, 0.5f * w, w);
-                pixels[i] = px;
-                ws[i] = w;
+                clip[i] = new Vector4(ndcX * wi, ndcY * wi, 0.5f * wi, wi);
+                if (pixels != null) pixels[i] = px;
+                if (w != null) w[i] = wi;
             }
-
-            return new CardQuadCorners { Clip = clip, Pixels = pixels, W = ws };
         }
 
         /// <summary>The corners of a flat (untilted) quad covering a rectangle, used for the shadow and glow.</summary>

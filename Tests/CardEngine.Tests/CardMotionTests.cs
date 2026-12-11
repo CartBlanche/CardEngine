@@ -212,5 +212,30 @@ namespace CardEngine.Tests
             Assert.Equal(new Vector2(-1f, 0f), CardMotion.LightFromTilt(new Vector2(1f, 0f)));
             Assert.Equal(Vector2.Zero, CardMotion.LightFromTilt(Vector2.Zero));
         }
+
+        [Fact]
+        public void ProjectInto_MatchesProject()
+        {
+            var rect = new Rectangle(100, 80, 150, 210);
+            var tilt = new Vector2(0.6f, -0.4f);
+            var expected = CardMotion.Project(rect, 6f, tilt, Matrix.Identity, 1280, 720, 30f, roll: 0.2f);
+            var clip = new Vector4[4];
+            var pixels = new Vector2[4];
+            var w = new float[4];
+            CardMotion.ProjectInto(clip, pixels, w, rect, 6f, tilt, Matrix.Identity, 1280, 720, 30f, roll: 0.2f);
+            Assert.Equal(expected.Clip, clip);
+            Assert.Equal(expected.Pixels, pixels);
+            Assert.Equal(expected.W, w);
+        }
+
+        [Fact]
+        public void Snap_SetsTheLeanAndSwayAtOnce()
+        {
+            var pose = new CardPose();
+            pose.Snap(new Vector2(0.5f, -0.25f), 0.3f);
+            Assert.Equal(new Vector2(0.5f, -0.25f), pose.Tilt);
+            Assert.Equal(0.3f, pose.Roll);
+            Assert.True(pose.IsLifted);
+        }
     }
 }

@@ -53,6 +53,9 @@ namespace CardEngine.Fx
 
         public bool SelectedGlow;
 
+        /// <summary>The lean in degrees at a tilt of 1; raise it for a scripted pose that should lean further than the hover feel.</summary>
+        public float MaxTiltDegrees = CardMotion.MaxTiltDegrees;
+
         /// <summary>Multiplies the card and its shadow, 0 to 1, for fading in and out. 1 is opaque.</summary>
         public float Opacity = 1f;
     }
@@ -72,6 +75,7 @@ namespace CardEngine.Fx
         private readonly SpriteBatch spriteBatch;
         private readonly Effect effect;
         private readonly CardVertex[] vertices = new CardVertex[4];
+        private readonly Vector4[] clipScratch = new Vector4[4];
         private Texture2D shadowTexture;
         private Texture2D noiseTexture;
 
@@ -119,8 +123,8 @@ namespace CardEngine.Fx
                 DrawShadowQuad(Inflate(rect, spread * 0.4f + 2f), new Color(1f, 0.82f, 0.3f), 0.5f * effects.Opacity, transform, vw, vh, new Vector2(0f, -lift));
             DrawShadowQuad(Inflate(rect, spread), Color.Black, CardMotion.ShadowAlpha(height) * effects.Opacity, transform, vw, vh, shadowOffset);
 
-            var corners = CardMotion.Project(rect, lift, pose.Tilt, transform, vw, vh, roll: pose.Roll);
-            Fill(corners, Color.White);
+            CardMotion.ProjectInto(clipScratch, null, null, rect, lift, pose.Tilt, transform, vw, vh, effects.MaxTiltDegrees, roll: pose.Roll);
+            Fill(clipScratch, Color.White);
             SetCardParameters(face, pose, effects);
             DrawQuad();
 
@@ -142,7 +146,8 @@ namespace CardEngine.Fx
         private void DrawShadowQuad(Rectangle rect, Color color, float alpha, Matrix transform, int vw, int vh, Vector2 offset)
         {
             var shifted = new Rectangle(rect.X + (int)offset.X, rect.Y + (int)offset.Y, rect.Width, rect.Height);
-            Fill(CardMotion.ProjectFlat(shifted, transform, vw, vh), Color.White);
+            CardMotion.ProjectInto(clipScratch, null, null, shifted, 0f, Vector2.Zero, transform, vw, vh);
+            Fill(clipScratch, Color.White);
 
             effect.Parameters["FaceTexture"]?.SetValue(ShadowTexture);
             effect.Parameters["Tint"]?.SetValue(new Vector4(color.R / 255f * alpha, color.G / 255f * alpha, color.B / 255f * alpha, alpha));
@@ -164,10 +169,10 @@ namespace CardEngine.Fx
             effect.Parameters["Burn"]?.SetValue(effects.Burn);
         }
 
-        private void Fill(CardQuadCorners corners, Color color)
+        private void Fill(Vector4[] clip, Color color)
         {
             for (int i = 0; i < 4; i++)
-                vertices[i] = new CardVertex { Position = corners.Clip[i], Color = color, UV = Uv[i] };
+                vertices[i] = new CardVertex { Position = clip[i], Color = color, UV = Uv[i] };
         }
 
         private void DrawQuad()
