@@ -2,14 +2,14 @@
 
 A small [MonoGame](https://monogame.net) engine for card games: cards, hands and decks, players and rules, an animated table, shuffle and flip animations, a card renderer with lean and foil effects, themes, a screen manager, menus, toasts, achievements and an optional LAN session layer. It grew out of the XNA Card Game Starter Kit and now carries several games, and it is meant for future ones.
 
-Status: **1.0.0-preview.1**, not published yet. It runs on Desktop and Android, and iOS and Windows heads build.
+Status: **1.0.0-preview.1**, not published yet. Verified on Desktop; Blackjack also has Android, iOS and Windows heads.
 
 ## Games using CardEngine
 
 | Game | Notes |
 |---|---|
 | **Blackjack** | The reference game, up to 5 seats with LAN play and six table themes. Lives in [CartBlanche/MonoGame-Samples](https://github.com/CartBlanche/MonoGame-Samples/tree/main/CardsStarterKit). |
-| **Blank** | The empty starting point: a table, a deal and a menu. Same place as Blackjack (`3-Games/Blank`). |
+| **Blank** | The empty starting point for a new card game. Same place as Blackjack (`3-Games/Blank`). |
 | **Warlords** | A card battler with 3D card quads, in development ([CartBlanche/Warlords](https://github.com/CartBlanche/Warlords)). |
 | **Royal Flush Rush** | A poker grid game ([itch.io](https://softsavage.itch.io/royal-flush-rush), [CartBlanche/RoyalFlushRush](https://github.com/CartBlanche/RoyalFlushRush)). It keeps its own foil shader for the grid. |
 
@@ -110,7 +110,7 @@ CI (`.github/workflows/nuget.yml`, the same file VectorEngine uses) builds and t
 
 - Not published yet: the first release is still to do.
 - The packages contain the code only. The shader, fonts and images in `2-Core/Content` are built from this repo by each game; shipping them inside the package, as VectorEngine does, is planned.
-- Verified on Desktop and Android only.
+- Verified on Desktop only; the Android, iOS and Windows heads are not tested after every change.
 - The intro's big letters are drawn from strokes, so they are sans-serif.
 - Royal Flush Rush keeps its own foil shader for its grid; the engine's glint is the quad drawer's.
 
