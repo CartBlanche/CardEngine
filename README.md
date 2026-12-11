@@ -12,6 +12,7 @@ Status: **1.0.0-preview.1**, not published yet. Verified on Desktop; Blackjack a
 |---|---|
 | **Blackjack** | The reference game, up to 5 seats with LAN play and six table themes. Lives in [CartBlanche/MonoGame-Samples](https://github.com/CartBlanche/MonoGame-Samples/tree/main/Blackjack). |
 | **Blank** | The empty starting point for a new card game. It lives in this repo, in [`Samples/Blank`](Samples/Blank). |
+| **Nine Card Trick** | A quick browser demo: the riffle shuffle, the deal animations and the foil reveal ([play it on itch.io](https://softsavage.itch.io/nine-card-trick)). Build it yourself with the [tutorial](docs/tutorials/01_MagicTrick_NineCardTrick.md). |
 | **Warlords** | A card battler with 3D card quads, in development ([CartBlanche/Warlords](https://github.com/CartBlanche/Warlords)). |
 | **Royal Flush Rush** | A poker grid game ([itch.io](https://softsavage.itch.io/royal-flush-rush), [CartBlanche/RoyalFlushRush](https://github.com/CartBlanche/RoyalFlushRush)). It keeps its own foil shader for the grid. |
 
