@@ -27,7 +27,7 @@ namespace CardEngine.Core
     {
         private const string Word = "CARD";
         private const string Subtitle = "ENGINE";
-        private const float SubtitleScale = 2f, SubtitleSpacing = 26f;
+        private const float SubtitleScale = 2.6f, SubtitleSpacing = 34f;
         private const int FaceWidth = 220, FaceHeight = 308;
 
         // Timeline, in seconds.
@@ -39,11 +39,20 @@ namespace CardEngine.Core
         private const float EndTime = 5.3f;
 
         private static readonly Color Gold = new Color(0xE6, 0xC7, 0x5A);
-        private static readonly Color CardFill = new Color(0x1B, 0x15, 0x13);
+        private static readonly Color Cream = new Color(0xFB, 0xF8, 0xEF);
+        private static readonly Color CreamEdge = new Color(0xCF, 0xC6, 0xAA);
+        private static readonly Color Ink = new Color(0x14, 0x14, 0x1A);
+        private static readonly Color Red = new Color(0xB3, 0x20, 0x2F);
+        private static readonly Color BackRed = new Color(0xA3, 0x18, 0x2B);
+
+        // The suit that goes with each letter: clubs, spades, hearts, diamonds.
+        private static readonly int[] Suits = { 0, 1, 2, 3 };
 
         private readonly Func<GameScreen[]> onComplete;
         private readonly Texture2D[] faces = new Texture2D[4];
         private Texture2D back;
+        private Texture2D rule;
+        private SpriteFont subtitleFont;
         private readonly CardPose[] poses = { new CardPose(), new CardPose(), new CardPose(), new CardPose() };
         private readonly CardDrawEffects[] effects = new CardDrawEffects[4];
         private readonly Action endBatch, beginBatch;
@@ -54,6 +63,9 @@ namespace CardEngine.Core
         private float time;
         private bool completed;
         private bool loaded;
+
+        /// <summary>Optional content asset name of the font for ENGINE (for example a serif); null uses the screen manager's bold font.</summary>
+        public string SubtitleFontAsset { get; set; }
 
         /// <param name="onComplete">Factory for the screens to push when the intro ends, as in <see cref="SplashScreen"/>.</param>
         public CardEngineIntroScreen(Func<GameScreen[]> onComplete)
@@ -77,11 +89,17 @@ namespace CardEngine.Core
 
             drawer = new CardQuadDrawer(device, ScreenManager.SpriteBatch, fx);
             for (int i = 0; i < 4; i++)
-                faces[i] = BuildFace(device, Word[i]);
+                faces[i] = BuildFace(device, Word[i], Suits[i]);
             table = BuildTable(device);
             back = BuildBack(device);
 
-            SpriteFont font = ScreenManager.BoldFont ?? ScreenManager.Font;
+            if (!string.IsNullOrEmpty(SubtitleFontAsset))
+            {
+                try { subtitleFont = ScreenManager.Game.Content.Load<SpriteFont>(SubtitleFontAsset); }   // owned by the ContentManager
+                catch (ContentLoadException) { }
+            }
+            SpriteFont font = subtitleFont ?? ScreenManager.BoldFont ?? ScreenManager.Font;
+            rule = BuildRule(device);
             for (int i = 0; i < Subtitle.Length; i++)
             {
                 subtitleLetters[i] = Subtitle[i].ToString();
@@ -96,6 +114,7 @@ namespace CardEngine.Core
             for (int i = 0; i < faces.Length; i++) { faces[i]?.Dispose(); faces[i] = null; }
             table?.Dispose(); table = null;
             back?.Dispose(); back = null;
+            rule?.Dispose(); rule = null;
             drawer?.Dispose(); drawer = null;
             base.UnloadContent();
         }
@@ -160,7 +179,7 @@ namespace CardEngine.Core
 
             const float cardW = 150f, cardH = cardW * FaceHeight / FaceWidth, gap = 40f;
             float lineLeft = (ScreenManager.BASE_BUFFER_WIDTH - (4 * cardW + 3 * gap)) / 2f + cardW / 2f;
-            const float lineY = 340f;
+            const float lineY = 300f;
             const float fanRadius = 460f, fanStep = 0.17f;
             var fanPivot = new Vector2(ScreenManager.BASE_BUFFER_WIDTH / 2f, 135f + fanRadius);   // the fan's cards sit in the top third
 
@@ -191,17 +210,19 @@ namespace CardEngine.Core
 
                 // After landing the card settles with a small wobble, so the foil crosses a moving surface.
                 float since = time - landed;
-                float wobble = since > 0f ? (float)Math.Exp(-since * 1.8f) * (float)Math.Sin(since * 7f) : 0f;
-                poses[i].Snap(new Vector2(yawTilt + wobble * 0.09f, wobble * 0.06f), roll + wobble * 0.03f);
+                // Tilt is in half turns, so 0.22 is about 40 degrees of yaw and 0.14 about 25 of pitch; it lasts through the sheen.
+                float wobble = since > 0f ? (float)Math.Exp(-since * 0.6f) * (float)Math.Sin(since * 5.5f) : 0f;
+                float nod = since > 0f ? (float)Math.Exp(-since * 0.6f) * (float)Math.Cos(since * 4.4f) : 0f;
+                poses[i].Snap(new Vector2(yawTilt + wobble * 0.22f, nod * 0.14f), roll + wobble * 0.05f);
 
                 // The sheen crosses a card from the moment it lands.
                 float p = Smooth(since / SweepTime);
                 bool sweeping = since > 0f && since < SweepTime + 0.15f;
                 CardDrawEffects fx = effects[i];
                 fx.Opacity = Smooth(drop * 3f) * TransitionAlpha;
-                fx.FoilColor = new Color(1f, 0.93f, 0.75f);
-                fx.FoilStrength = sweeping && faceUp ? (i == 0 ? 1f : 0.85f) : 0f;
-                fx.FoilSweep = MathHelper.Lerp(-0.8f, 0.8f, p);
+                fx.FoilAdd = new Vector3(0.12f, -0.14f, -0.5f);   // a gold glint: on a cream face the blue is taken away
+                fx.FoilStrength = sweeping && faceUp ? 1f : 0f;
+                fx.FoilSweep = MathHelper.Lerp(0.8f, -0.8f, p);   // top left to bottom right
                 if (since > 0f) reveal = Math.Max(reveal, (i + p) / 4f);
 
                 var rect = new Rectangle((int)(pos.X - cardW / 2f), (int)(pos.Y - cardH / 2f), (int)cardW, (int)cardH);
@@ -218,18 +239,21 @@ namespace CardEngine.Core
         {
             if (reveal <= 0f) return;
 
-            SpriteFont font = ScreenManager.BoldFont ?? ScreenManager.Font;
+            SpriteFont font = subtitleFont ?? ScreenManager.BoldFont ?? ScreenManager.Font;
             float width = 0f;
             for (int i = 0; i < subtitleWidths.Length; i++) width += subtitleWidths[i];
 
             float x = (ScreenManager.BASE_BUFFER_WIDTH - width) / 2f;
+            float ruleAlpha = Smooth((reveal - 0.7f) / 0.3f) * TransitionAlpha;
+            if (ruleAlpha > 0f)
+                sb.Draw(rule, new Rectangle(ScreenManager.BASE_BUFFER_WIDTH / 2 - 260, 612, 520, 2), Color.White * ruleAlpha);
             for (int i = 0; i < subtitleLetters.Length; i++)
             {
                 float centre = (i + 0.5f) / subtitleLetters.Length;
                 float a = Smooth((reveal - centre) / 0.12f + 0.5f) * TransitionAlpha;
                 if (a > 0f)
                 {
-                    var at = new Vector2(x, 500f + (1f - a) * 14f);
+                    var at = new Vector2(x, 510f + (1f - a) * 14f);
                     sb.DrawString(font, subtitleLetters[i], at, Gold * a, 0f, Vector2.Zero, SubtitleScale, SpriteEffects.None, 0f);
                 }
                 x += subtitleWidths[i];
@@ -249,41 +273,64 @@ namespace CardEngine.Core
 
         // ----- Drawn-in-code assets -----
 
-        /// <summary>A dark velvet table: a soft pool of green-black light in the middle fading to near black at the edges.</summary>
+        /// <summary>The table: a green radial pool of light fading to near black, inside a thin gold frame.</summary>
         private static Texture2D BuildTable(GraphicsDevice device)
         {
-            const int w = 128, h = 72;
+            const int w = 1280, h = 720;
             var data = new Color[w * h];
+            const float cx = 640f, cy = 288f, rx = 1154f, ry = 519f;
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
-                    float dx = (x + 0.5f) / w - 0.5f, dy = ((y + 0.5f) / h - 0.5f) * 0.9f;
-                    float d = MathHelper.Clamp((float)Math.Sqrt(dx * dx + dy * dy) / 0.62f, 0f, 1f);
-                    float k = 1f - d * d;
-                    data[y * w + x] = new Color((int)(5 + 14 * k), (int)(8 + 38 * k), (int)(7 + 30 * k), 255);
+                    float dx = (x + 0.5f - cx) / rx, dy = (y + 0.5f - cy) / ry;
+                    float t = (float)Math.Sqrt(dx * dx + dy * dy);
+                    Color c = t < 0.55f
+                        ? Color.Lerp(new Color(0x16, 0x60, 0x4A), new Color(0x0C, 0x3B, 0x2E), t / 0.55f)
+                        : Color.Lerp(new Color(0x0C, 0x3B, 0x2E), new Color(0x06, 0x1A, 0x14), Math.Min(1f, (t - 0.55f) / 0.45f));
+
+                    float frame = Coverage(1.1f - Math.Abs(RoundedBoxDistance(x + 0.5f, y + 0.5f, w / 2f, h / 2f, w / 2f - 18f, h / 2f - 18f, 26f))) * 0.6f;
+                    data[y * w + x] = Color.Lerp(c, new Color(0xD9, 0xB8, 0x4A), frame);
                 }
             var tex = new Texture2D(device, w, h);
             tex.SetData(data);
             return tex;
         }
 
-        /// <summary>A dark card with a gold hairline border and one large gold letter drawn from strokes.</summary>
-        private static Texture2D BuildFace(GraphicsDevice device, char letter)
+        /// <summary>A gold line that fades out to both ends.</summary>
+        private static Texture2D BuildRule(GraphicsDevice device)
         {
+            const int w = 128;
+            var data = new Color[w];
+            for (int x = 0; x < w; x++)
+            {
+                float a = 1f - Math.Abs((x + 0.5f) / w * 2f - 1f);
+                data[x] = Gold * a;   // premultiplied
+            }
+            var tex = new Texture2D(device, w, 1);
+            tex.SetData(data);
+            return tex;
+        }
+
+        /// <summary>A cream card with a corner index (letter over suit), a big letter and a big suit, in black or red.</summary>
+        private static Texture2D BuildFace(GraphicsDevice device, char letter, int suit)
+        {
+            Color ink = suit >= 2 ? Red : Ink;
             var data = new Color[FaceWidth * FaceHeight];
             for (int y = 0; y < FaceHeight; y++)
                 for (int x = 0; x < FaceWidth; x++)
                 {
                     float px = x + 0.5f, py = y + 0.5f;
-                    float cardA = Coverage(RoundedBoxDistance(px, py, FaceWidth / 2f, FaceHeight / 2f, FaceWidth / 2f, FaceHeight / 2f, 16f));
+                    float d = RoundedBoxDistance(px, py, FaceWidth / 2f, FaceHeight / 2f, FaceWidth / 2f, FaceHeight / 2f, 18f);
+                    float cardA = Coverage(d);
                     if (cardA <= 0f) { data[y * FaceWidth + x] = Color.Transparent; continue; }
 
-                    // Gold hairline inside the edge.
-                    float inset = RoundedBoxDistance(px, py, FaceWidth / 2f, FaceHeight / 2f, FaceWidth / 2f - 9f, FaceHeight / 2f - 9f, 9f);
-                    float border = Coverage(0.9f - Math.Abs(inset));
+                    Color c = Color.Lerp(Cream, CreamEdge, Coverage(1.4f - d));
 
-                    float glyph = Coverage(11f - LetterDistance(letter, px, py));
-                    Color c = Color.Lerp(CardFill, Gold, Math.Max(glyph, border * 0.8f));
+                    float glyph = Math.Max(Math.Max(
+                        GlyphCoverage(letter, px, py, 110f, 148f, 0.84f, 11f),
+                        GlyphCoverage(letter, px, py, 30f, 38f, 0.2f, 15f)),
+                        Math.Max(SuitCoverage(suit, px, py, 110f, 262f, 24f), SuitCoverage(suit, px, py, 30f, 76f, 9f)));
+                    c = Color.Lerp(c, ink, glyph);
                     data[y * FaceWidth + x] = c * cardA;   // premultiplied
                 }
             var tex = new Texture2D(device, FaceWidth, FaceHeight);
@@ -291,32 +338,83 @@ namespace CardEngine.Core
             return tex;
         }
 
-        /// <summary>The card back: deep wine red with a gold hairline border and a gold diamond lattice.</summary>
+        /// <summary>A crimson card back: cream border, gold hairline and a dark cross-hatch.</summary>
         private static Texture2D BuildBack(GraphicsDevice device)
         {
-            var wine = new Color(0x3A, 0x10, 0x1C);
             var data = new Color[FaceWidth * FaceHeight];
             for (int y = 0; y < FaceHeight; y++)
                 for (int x = 0; x < FaceWidth; x++)
                 {
                     float px = x + 0.5f, py = y + 0.5f;
-                    float cardA = Coverage(RoundedBoxDistance(px, py, FaceWidth / 2f, FaceHeight / 2f, FaceWidth / 2f, FaceHeight / 2f, 16f));
+                    float d = RoundedBoxDistance(px, py, FaceWidth / 2f, FaceHeight / 2f, FaceWidth / 2f, FaceHeight / 2f, 18f);
+                    float cardA = Coverage(d);
                     if (cardA <= 0f) { data[y * FaceWidth + x] = Color.Transparent; continue; }
 
-                    float inset = RoundedBoxDistance(px, py, FaceWidth / 2f, FaceHeight / 2f, FaceWidth / 2f - 9f, FaceHeight / 2f - 9f, 9f);
-                    float border = Coverage(0.9f - Math.Abs(inset));
+                    // Cream border 9 px wide, then the crimson panel with a gold hairline just inside it.
+                    float panel = RoundedBoxDistance(px, py, FaceWidth / 2f, FaceHeight / 2f, FaceWidth / 2f - 9f, FaceHeight / 2f - 9f, 9f);
+                    Color c = Color.Lerp(Cream, BackRed, Coverage(panel));
 
-                    // Diagonal lines every 22 px in both directions, inside a panel.
-                    float inner = RoundedBoxDistance(px, py, FaceWidth / 2f, FaceHeight / 2f, FaceWidth / 2f - 20f, FaceHeight / 2f - 20f, 6f);
-                    float d1 = Math.Abs(((px + py) % 22f) - 11f), d2 = Math.Abs(((px - py + 2000f) % 22f) - 11f);
-                    float lattice = Math.Max(Coverage(0.9f - (11f - d1)), Coverage(0.9f - (11f - d2))) * Coverage(inner) * 0.55f;
+                    float hatchD1 = Math.Abs(((px + py) % 17f) - 8.5f), hatchD2 = Math.Abs(((px - py + 2040f) % 17f) - 8.5f);
+                    float hatch = Math.Max(Coverage(0.9f - (8.5f - hatchD1)), Coverage(0.9f - (8.5f - hatchD2))) * Coverage(panel - 6f) * 0.2f;
+                    c = Color.Lerp(c, Color.Black, hatch);
 
-                    Color c = Color.Lerp(wine, Gold, Math.Max(lattice, border * 0.8f));
+                    float gold = RoundedBoxDistance(px, py, FaceWidth / 2f, FaceHeight / 2f, FaceWidth / 2f - 15f, FaceHeight / 2f - 15f, 6f);
+                    c = Color.Lerp(c, Gold, Coverage(1.3f - Math.Abs(gold)));
                     data[y * FaceWidth + x] = c * cardA;   // premultiplied
                 }
             var tex = new Texture2D(device, FaceWidth, FaceHeight);
             tex.SetData(data);
             return tex;
+        }
+
+        // The stroke letter placed so its design box (centred on 110,154) lands on (cx, cy) at the given scale; halfThick is in design units.
+        private static float GlyphCoverage(char letter, float px, float py, float cx, float cy, float scale, float halfThick)
+        {
+            float lx = 110f + (px - cx) / scale, ly = 154f + (py - cy) / scale;
+            if (Math.Abs(lx - 110f) > 90f || Math.Abs(ly - 154f) > 100f) return 0f;
+            return Coverage((halfThick - LetterDistance(letter, lx, ly)) * scale);
+        }
+
+        // 0 club, 1 spade, 2 heart, 3 diamond: coverage by 3x3 sampling of an inside test; half is the half-size in pixels.
+        private static float SuitCoverage(int suit, float px, float py, float cx, float cy, float half)
+        {
+            if (Math.Abs(px - cx) > half * 1.3f || Math.Abs(py - cy) > half * 1.3f) return 0f;
+            int hit = 0;
+            for (int sy = 0; sy < 3; sy++)
+                for (int sx = 0; sx < 3; sx++)
+                {
+                    float x = (px - 0.5f + (sx + 0.5f) / 3f - cx) / half, y = (py - 0.5f + (sy + 0.5f) / 3f - cy) / half;
+                    if (InsideSuit(suit, x, y)) hit++;
+                }
+            return hit / 9f;
+        }
+
+        // x and y run -1 to 1 across the suit, y down.
+        private static bool InsideSuit(int suit, float x, float y)
+        {
+            switch (suit)
+            {
+                case 0: // club: three circles and a stem
+                    return Circle(x, y, 0f, -0.42f, 0.38f) || Circle(x, y, -0.43f, 0.1f, 0.38f) || Circle(x, y, 0.43f, 0.1f, 0.38f) || Stem(x, y, 0.1f);
+                case 1: // spade: an upside-down heart and a stem
+                    return Heart(x * 1.2f, y * 1.5f + 0.4f) || Stem(x, y, 0.3f);
+                case 2: // heart
+                    return Heart(x * 1.05f, -(y - 0.08f));
+                default: // diamond
+                    return Math.Abs(x) / 0.68f + Math.Abs(y) <= 1f;
+            }
+        }
+
+        private static bool Circle(float x, float y, float cx, float cy, float r) => (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;
+
+        private static bool Stem(float x, float y, float top) => y >= top && y <= 1f && Math.Abs(x) <= 0.07f + 0.25f * (y - top) / (1f - top);
+
+        // The classic heart curve; u,v span about -1.1..1.1 and -1..1.2 with v up.
+        private static bool Heart(float u, float v)
+        {
+            v += 0.1f;
+            float a = u * u + v * v - 1f;
+            return a * a * a - u * u * v * v * v <= 0f;
         }
 
         // Anti-aliased coverage from a signed distance in pixels (positive inside).

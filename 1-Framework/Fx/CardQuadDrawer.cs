@@ -39,11 +39,17 @@ namespace CardEngine.Fx
         /// <summary>Foil sheen strength, 0 is off.</summary>
         public float FoilStrength;
 
-        /// <summary>Added to the sheen position (which already follows the lean), so a card that is not leaning can still be swept; about -1 to 1 crosses the card.</summary>
+        /// <summary>Added to the sheen position (which already follows the lean), so a card that is not leaning can still be swept; about -1 to 1 crosses the card. Decreasing it moves the sheen from the bottom right toward the top left; increasing it moves it the other way.</summary>
         public float FoilSweep;
 
         /// <summary>The sheen colour (alpha ignored), or null for a warm white.</summary>
         public Color? FoilColor;
+
+        /// <summary>
+        /// Overrides <see cref="FoilColor"/> with an RGB amount that is added to the face at the middle of the sheen and may be
+        /// negative. A light card cannot get brighter, so take blue away instead (for example 0.1, -0.12, -0.45) for a gold glint.
+        /// </summary>
+        public Vector3? FoilAdd;
 
         /// <summary>Burn amount, 0 is off, 1 is gone.</summary>
         public float Burn;
@@ -135,7 +141,7 @@ namespace CardEngine.Fx
         private void SetConstantParameters(CardDrawEffects effects)
         {
             effect.Parameters["NoiseTexture"]?.SetValue(NoiseTexture);
-            effect.Parameters["FoilColor"]?.SetValue(effects.FoilColor is Color f ? f.ToVector4() : DefaultFoil);
+            effect.Parameters["FoilColor"]?.SetValue(effects.FoilAdd is Vector3 add ? new Vector4(add, 1f) : effects.FoilColor is Color f ? f.ToVector4() : DefaultFoil);
             effect.Parameters["FoilDir"]?.SetValue(new Vector2(0.7f, 0.7f));
             effect.Parameters["BurnColor"]?.SetValue(effects.BurnColor is Color b ? b.ToVector4() : DefaultBurn);
             effect.Parameters["BurnWidth"]?.SetValue(0.12f);
