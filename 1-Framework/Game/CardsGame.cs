@@ -33,6 +33,12 @@ namespace CardEngine
         public string Theme { get; protected set; }
         protected internal Dictionary<string, Texture2D> cardsAssets;
         public GameTable GameTable { get; protected set; }
+
+        /// <summary>
+        /// How cards travel between the deck and the table. The engine's <see cref="StockCardDealAnimation"/> unless the game
+        /// assigns its own <see cref="ICardDealAnimation"/>. Games call it when they deal and collect; the engine never calls it on its own.
+        /// </summary>
+        public ICardDealAnimation DealAnimation { get; set; } = StockCardDealAnimation.Instance;
         public SpriteFont Font { get; set; }
         public SpriteBatch SpriteBatch { get; set; }
         public Game Game { get; set; }

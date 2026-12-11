@@ -19,9 +19,9 @@ namespace CardEngine
         public readonly static bool IsMobile = OperatingSystem.IsAndroid() || OperatingSystem.IsIOS();
 
         /// <summary>
-        /// Indicates if the game is running on a desktop platform.
+        /// Indicates if the game is running with a mouse and keyboard: a desktop platform or a browser tab (WebGL).
         /// </summary>
-        public readonly static bool IsDesktop = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() || OperatingSystem.IsWindows();
+        public readonly static bool IsDesktop = OperatingSystem.IsMacOS() || OperatingSystem.IsLinux() || OperatingSystem.IsWindows() || OperatingSystem.IsBrowser();
 
         /// <summary>
         /// Gets the name of a card asset.
