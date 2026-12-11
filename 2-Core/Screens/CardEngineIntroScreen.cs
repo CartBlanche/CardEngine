@@ -1,11 +1,12 @@
 //-----------------------------------------------------------------------------
 // CardEngineIntroScreen.cs
 //
-// The CardEngine start-up intro: four cards lettered C, A, R, D fly in as a fan on
-// a dark velvet table, straighten into a line, then rock and lean in a wave while
-// a foil sheen sweeps along them (the C card carries the strongest foil), and the
-// word ENGINE fades in underneath. It then hands over to the game's first screens,
-// the same way SplashScreen does, and any key, click or touch skips it.
+// The CardEngine start-up intro: four face-down cards sit fanned out in the top third
+// of a dark velvet table. One after another (a wave, left to right) each card travels
+// to its place in the line and flips over to show its letter, C, A, R, D. As a card
+// lands a foil sheen sweeps across it, and the word ENGINE appears underneath letter
+// by letter as the sheen moves along the line. It then hands over to the game's first
+// screens, the same way SplashScreen does, and any key, click or touch skips it.
 //
 // Needs no content of its own: the card faces and the table are drawn in code. If
 // the game builds CardQuad.fx as "Shaders/Card" the cards lean in perspective and
@@ -30,19 +31,19 @@ namespace CardEngine.Core
         private const int FaceWidth = 220, FaceHeight = 308;
 
         // Timeline, in seconds.
-        private const float FlyInTime = 0.9f;        // the fan arrives
-        private const float StraightenStart = 1.1f;  // the fan opens into a line
-        private const float StraightenTime = 1.1f;
-        private const float WaveStart = 2.2f;        // the line rocks and the foil sweeps
-        private const float WaveTime = 2.4f;
-        private const float SubtitleStart = 2.6f;
-        private const float EndTime = 5.2f;
+        private const float DropInTime = 0.7f;       // the face-down fan arrives
+        private const float WaveStart = 1.0f;        // the first card sets off
+        private const float WaveStagger = 0.4f;      // each next card sets off this much later
+        private const float TravelTime = 1.1f;       // one card's trip to the line
+        private const float SweepTime = 0.7f;        // the foil crossing a landed card
+        private const float EndTime = 5.3f;
 
         private static readonly Color Gold = new Color(0xE6, 0xC7, 0x5A);
         private static readonly Color CardFill = new Color(0x1B, 0x15, 0x13);
 
         private readonly Func<GameScreen[]> onComplete;
         private readonly Texture2D[] faces = new Texture2D[4];
+        private Texture2D back;
         private readonly CardPose[] poses = { new CardPose(), new CardPose(), new CardPose(), new CardPose() };
         private readonly CardDrawEffects[] effects = new CardDrawEffects[4];
         private readonly Action endBatch, beginBatch;
@@ -61,7 +62,7 @@ namespace CardEngine.Core
             TransitionOnTime = TimeSpan.FromSeconds(0.5);
             TransitionOffTime = TimeSpan.FromSeconds(0.5);
             for (int i = 0; i < 4; i++)
-                effects[i] = new CardDrawEffects { MaxTiltDegrees = 30f };
+                effects[i] = new CardDrawEffects { MaxTiltDegrees = 180f };   // tilt 1 is a half turn: the flip is a yaw from 0 to 180 degrees
             endBatch = EndBatch;
             beginBatch = BeginBatch;
         }
@@ -78,6 +79,7 @@ namespace CardEngine.Core
             for (int i = 0; i < 4; i++)
                 faces[i] = BuildFace(device, Word[i]);
             table = BuildTable(device);
+            back = BuildBack(device);
 
             SpriteFont font = ScreenManager.BoldFont ?? ScreenManager.Font;
             for (int i = 0; i < Subtitle.Length; i++)
@@ -93,6 +95,7 @@ namespace CardEngine.Core
         {
             for (int i = 0; i < faces.Length; i++) { faces[i]?.Dispose(); faces[i] = null; }
             table?.Dispose(); table = null;
+            back?.Dispose(); back = null;
             drawer?.Dispose(); drawer = null;
             base.UnloadContent();
         }
@@ -157,13 +160,11 @@ namespace CardEngine.Core
 
             const float cardW = 150f, cardH = cardW * FaceHeight / FaceWidth, gap = 40f;
             float lineLeft = (ScreenManager.BASE_BUFFER_WIDTH - (4 * cardW + 3 * gap)) / 2f + cardW / 2f;
-            const float lineY = 300f;
-            var fanPivot = new Vector2(ScreenManager.BASE_BUFFER_WIDTH / 2f, 900f);
-            const float fanRadius = 590f, fanStep = 0.2f;
+            const float lineY = 340f;
+            const float fanRadius = 460f, fanStep = 0.17f;
+            var fanPivot = new Vector2(ScreenManager.BASE_BUFFER_WIDTH / 2f, 135f + fanRadius);   // the fan's cards sit in the top third
 
-            // The foil band travels along the whole line, so it crosses one card after another.
-            float wave = MathHelper.Clamp((time - WaveStart) / WaveTime, 0f, 1f);
-            float sweepX = MathHelper.Lerp(lineLeft - cardW, lineLeft + 3 * (cardW + gap) + cardW, wave);
+            float reveal = 0f;   // how far the sheen has got along the line, 0 to 1: it uncovers ENGINE
 
             for (int i = 0; i < 4; i++)
             {
@@ -171,51 +172,66 @@ namespace CardEngine.Core
                 float fanAngle = (i - 1.5f) * fanStep;
                 var fanPos = fanPivot + new Vector2((float)Math.Sin(fanAngle), -(float)Math.Cos(fanAngle)) * fanRadius;
 
-                // Arrive: from below the screen into the fan, a little behind the card before it.
-                float arrive = Smooth((time - i * 0.1f) / (FlyInTime - 0.3f));
-                float open = Smooth((time - StraightenStart - i * 0.09f) / StraightenTime);
-                Vector2 pos = Vector2.Lerp(fanPos, new Vector2(lineX, lineY), open);
-                pos.Y += (1f - arrive) * 520f;
-                float roll = MathHelper.Lerp(fanAngle, 0f, open);
+                float start = WaveStart + i * WaveStagger;
+                float landed = start + TravelTime;
+                float drop = Smooth((time - i * 0.08f) / DropInTime);          // arrives from above the screen
+                float u = Smooth((time - start) / TravelTime);                  // 0 in the fan, 1 on the line
+                float flip = Smooth((time - start - 0.12f) / (TravelTime * 0.7f));   // 0 face down, 1 face up
+
+                Vector2 pos = Vector2.Lerp(fanPos, new Vector2(lineX, lineY), u);
+                pos.Y -= (1f - drop) * 360f;
+                float roll = MathHelper.Lerp(fanAngle, 0f, u);
 
                 // In flight a card rises, so its shadow lengthens.
-                poses[i].ExtraHeight = (float)Math.Sin(Math.PI * open) * 1.6f + (1f - arrive) * 1.2f;
+                poses[i].ExtraHeight = (float)Math.Sin(Math.PI * u) * 2f + (1f - drop) * 1.2f;
 
-                // The rock: each card leans a beat after its neighbour, so the line ripples. It eases in and out with the wave window.
-                float rock = Smooth(wave * 5f) * (1f - Smooth((wave - 0.8f) * 5f));
-                float phase = time * 3.2f - i * 0.9f;
-                var tilt = new Vector2((float)Math.Sin(phase), (float)Math.Cos(phase * 0.8f) * 0.7f) * rock;
-                poses[i].Snap(tilt, roll + (float)Math.Sin(phase) * 0.05f * rock);
+                // Yaw runs 0 to 180 degrees over the flip. Past 90 the face is shown, with the yaw taken from 180 so it is not mirrored.
+                bool faceUp = flip >= 0.5f;
+                float yawTilt = faceUp ? flip - 1f : flip;
 
+                // After landing the card settles with a small wobble, so the foil crosses a moving surface.
+                float since = time - landed;
+                float wobble = since > 0f ? (float)Math.Exp(-since * 1.8f) * (float)Math.Sin(since * 7f) : 0f;
+                poses[i].Snap(new Vector2(yawTilt + wobble * 0.09f, wobble * 0.06f), roll + wobble * 0.03f);
+
+                // The sheen crosses a card from the moment it lands.
+                float p = Smooth(since / SweepTime);
+                bool sweeping = since > 0f && since < SweepTime + 0.15f;
                 CardDrawEffects fx = effects[i];
-                fx.Opacity = arrive * TransitionAlpha;
+                fx.Opacity = Smooth(drop * 3f) * TransitionAlpha;
                 fx.FoilColor = new Color(1f, 0.93f, 0.75f);
-                fx.FoilStrength = (i == 0 ? 1f : 0.6f) * (wave > 0f && wave < 1f ? 1f : 0f);
-                fx.FoilSweep = -0.7f * (sweepX - lineX) / cardW;
+                fx.FoilStrength = sweeping && faceUp ? (i == 0 ? 1f : 0.85f) : 0f;
+                fx.FoilSweep = MathHelper.Lerp(-0.8f, 0.8f, p);
+                if (since > 0f) reveal = Math.Max(reveal, (i + p) / 4f);
 
                 var rect = new Rectangle((int)(pos.X - cardW / 2f), (int)(pos.Y - cardH / 2f), (int)cardW, (int)cardH);
-                drawer.DrawCard(faces[i], rect, poses[i], fx, ScreenManager.GlobalTransformation, endBatch, beginBatch);
+                drawer.DrawCard(faceUp ? faces[i] : back, rect, poses[i], fx, ScreenManager.GlobalTransformation, endBatch, beginBatch);
             }
 
-            DrawSubtitle(sb);
+            DrawSubtitle(sb, reveal);
             sb.End();
             base.Draw(gameTime);
         }
 
-        private void DrawSubtitle(SpriteBatch sb)
+        // ENGINE appears letter by letter, each as the sheen (reveal, 0 to 1 along the line) passes its place.
+        private void DrawSubtitle(SpriteBatch sb, float reveal)
         {
-            float a = Smooth((time - SubtitleStart) / 0.9f) * TransitionAlpha;
-            if (a <= 0f) return;
+            if (reveal <= 0f) return;
 
             SpriteFont font = ScreenManager.BoldFont ?? ScreenManager.Font;
             float width = 0f;
             for (int i = 0; i < subtitleWidths.Length; i++) width += subtitleWidths[i];
 
             float x = (ScreenManager.BASE_BUFFER_WIDTH - width) / 2f;
-            float y = 500f + (1f - a) * 14f;
             for (int i = 0; i < subtitleLetters.Length; i++)
             {
-                sb.DrawString(font, subtitleLetters[i], new Vector2(x, y), Gold * a, 0f, Vector2.Zero, SubtitleScale, SpriteEffects.None, 0f);
+                float centre = (i + 0.5f) / subtitleLetters.Length;
+                float a = Smooth((reveal - centre) / 0.12f + 0.5f) * TransitionAlpha;
+                if (a > 0f)
+                {
+                    var at = new Vector2(x, 500f + (1f - a) * 14f);
+                    sb.DrawString(font, subtitleLetters[i], at, Gold * a, 0f, Vector2.Zero, SubtitleScale, SpriteEffects.None, 0f);
+                }
                 x += subtitleWidths[i];
             }
         }
@@ -268,6 +284,34 @@ namespace CardEngine.Core
 
                     float glyph = Coverage(11f - LetterDistance(letter, px, py));
                     Color c = Color.Lerp(CardFill, Gold, Math.Max(glyph, border * 0.8f));
+                    data[y * FaceWidth + x] = c * cardA;   // premultiplied
+                }
+            var tex = new Texture2D(device, FaceWidth, FaceHeight);
+            tex.SetData(data);
+            return tex;
+        }
+
+        /// <summary>The card back: deep wine red with a gold hairline border and a gold diamond lattice.</summary>
+        private static Texture2D BuildBack(GraphicsDevice device)
+        {
+            var wine = new Color(0x3A, 0x10, 0x1C);
+            var data = new Color[FaceWidth * FaceHeight];
+            for (int y = 0; y < FaceHeight; y++)
+                for (int x = 0; x < FaceWidth; x++)
+                {
+                    float px = x + 0.5f, py = y + 0.5f;
+                    float cardA = Coverage(RoundedBoxDistance(px, py, FaceWidth / 2f, FaceHeight / 2f, FaceWidth / 2f, FaceHeight / 2f, 16f));
+                    if (cardA <= 0f) { data[y * FaceWidth + x] = Color.Transparent; continue; }
+
+                    float inset = RoundedBoxDistance(px, py, FaceWidth / 2f, FaceHeight / 2f, FaceWidth / 2f - 9f, FaceHeight / 2f - 9f, 9f);
+                    float border = Coverage(0.9f - Math.Abs(inset));
+
+                    // Diagonal lines every 22 px in both directions, inside a panel.
+                    float inner = RoundedBoxDistance(px, py, FaceWidth / 2f, FaceHeight / 2f, FaceWidth / 2f - 20f, FaceHeight / 2f - 20f, 6f);
+                    float d1 = Math.Abs(((px + py) % 22f) - 11f), d2 = Math.Abs(((px - py + 2000f) % 22f) - 11f);
+                    float lattice = Math.Max(Coverage(0.9f - (11f - d1)), Coverage(0.9f - (11f - d2))) * Coverage(inner) * 0.55f;
+
+                    Color c = Color.Lerp(wine, Gold, Math.Max(lattice, border * 0.8f));
                     data[y * FaceWidth + x] = c * cardA;   // premultiplied
                 }
             var tex = new Texture2D(device, FaceWidth, FaceHeight);
