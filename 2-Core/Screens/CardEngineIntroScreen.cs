@@ -8,9 +8,12 @@
 // by letter as the sheen moves along the line. It then hands over to the game's first
 // screens, the same way SplashScreen does, and any key, click or touch skips it.
 //
-// Needs no content of its own: the card faces and the table are drawn in code. If
-// the game builds CardQuad.fx as "Shaders/Card" the cards lean in perspective and
-// show the foil; without it they are drawn flat (no lean, no foil).
+// The faces, backs and table are drawn in code. For the full effect a game builds two
+// files from 2-Core/Content into its content: Shaders/CardQuad.fx as "Shaders/Card"
+// (cards flip, lean and glint; without it they are drawn flat) and
+// Fonts/Intro/CardEngineIntro.spritefont as "Fonts/CardEngineIntro" (a sharp subtitle;
+// without it the subtitle is soft). Every game that uses CardEngine starts with this
+// screen, so the intro is changed here once.
 //-----------------------------------------------------------------------------
 
 using System;
@@ -67,14 +70,17 @@ namespace CardEngine.Core
         private bool completed;
         private bool loaded;
 
-        /// <summary>Optional content asset name of the font for Engine (for example a serif); null uses the screen manager's bold font.</summary>
-        public string SubtitleFontAsset { get; set; }
-
         /// <summary>
-        /// How much Engine is scaled. Leave it at 1 and supply a font built at about 56 points for sharp letters; the default
-        /// font is small, so with it Engine is scaled up and looks soft.
+        /// Content asset name of the subtitle font. The default is the engine's own display font, which a game builds from
+        /// 2-Core/Content/Fonts/Intro/CardEngineIntro.spritefont as "Fonts/CardEngineIntro". Without it the screen manager's bold
+        /// font is used, scaled up, so it looks soft. Null does the same.
         /// </summary>
-        public float SubtitleScale { get; set; } = 2.6f;
+        public string SubtitleFontAsset { get; set; } = "Fonts/CardEngineIntro";
+
+        /// <summary>How much the subtitle is scaled: null is 1 for the built display font and 2.6 for the fallback font.</summary>
+        public float? SubtitleScale { get; set; }
+
+        private float subtitleScale = 1f;
 
         /// <param name="onComplete">Factory for the screens to push when the intro ends, as in <see cref="SplashScreen"/>.</param>
         public CardEngineIntroScreen(Func<GameScreen[]> onComplete)
@@ -108,11 +114,12 @@ namespace CardEngine.Core
                 catch (ContentLoadException) { }
             }
             SpriteFont font = subtitleFont ?? ScreenManager.BoldFont ?? ScreenManager.Font;
+            subtitleScale = SubtitleScale ?? (subtitleFont != null ? 1f : 2.6f);
             rule = BuildRule(device);
             for (int i = 0; i < Subtitle.Length; i++)
             {
                 subtitleLetters[i] = Subtitle[i].ToString();
-                subtitleWidths[i] = font.MeasureString(subtitleLetters[i]).X * SubtitleScale + (i < Subtitle.Length - 1 ? SubtitleSpacing : 0f);
+                subtitleWidths[i] = font.MeasureString(subtitleLetters[i]).X * subtitleScale + (i < Subtitle.Length - 1 ? SubtitleSpacing : 0f);
             }
             loaded = true;
             base.LoadContent();
@@ -274,7 +281,7 @@ namespace CardEngine.Core
                 if (a > 0f)
                 {
                     var at = new Vector2(x, 480f + (1f - a) * 14f);
-                    sb.DrawString(font, subtitleLetters[i], at, Gold * a, 0f, Vector2.Zero, SubtitleScale, SpriteEffects.None, 0f);
+                    sb.DrawString(font, subtitleLetters[i], at, Gold * a, 0f, Vector2.Zero, subtitleScale, SpriteEffects.None, 0f);
                 }
                 x += subtitleWidths[i];
             }

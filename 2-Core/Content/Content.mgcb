@@ -483,3 +483,14 @@
 /importer:Mp3Importer
 /processor:SoundEffectProcessor
 /build:Sounds/Click.mp3
+
+#begin Fonts/Intro/CardEngineIntro.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/build:Fonts/Intro/CardEngineIntro.spritefont
+
+#begin Shaders/CardQuad.fx
+/importer:EffectImporter
+/processor:EffectProcessor
+/processorParam:DebugMode=Auto
+/build:Shaders/CardQuad.fx;Shaders/Card.fx
