@@ -14,7 +14,6 @@
     <RepositoryUrl>https://github.com/CartBlanche/CardEngine.git</RepositoryUrl>
     <RepositoryType>git</RepositoryType>
     <PackageTags>monogame;card-game;cards;xna</PackageTags>
-    <PackageIcon>icon-tile-128.png</PackageIcon>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
@@ -28,8 +27,6 @@
   </PropertyGroup>
 
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
-    <!-- the package icon: the opaque tile, since nuget.org shows it on white -->
-    <None Include="$(MSBuildThisFileDirectory)branding\icon-tile-128.png" Pack="true" PackagePath="\" Visible="false" />
     <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.404" PrivateAssets="All" />
   </ItemGroup>
 </Project>

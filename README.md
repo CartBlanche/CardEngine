@@ -98,10 +98,6 @@ Then:
 
 Clone this repo next to your game (`CartBlanche/CardEngine` beside `CartBlanche/MyGame`) and reference the projects instead of the packages. Blackjack, Blank, Warlords and Royal Flush Rush all do this with relative paths, for example `..\..\..\..\..\CardEngine\1-Framework\CardEngine.csproj`.
 
-## Logo files
-
-`branding/make-logos.py` builds the logos, the package icon and the social preview with ImageMagick and the engine's Libre Baskerville font. `docs/intro.gif` is a capture of the real intro running (30 frames a second, scaled down).
-
 ## Build and test
 
 ```bash
