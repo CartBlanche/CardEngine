@@ -1,3 +1,11 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="branding/logo-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="branding/logo-light.png">
+    <img alt="CardEngine" src="branding/logo-dark.png" width="640">
+  </picture>
+</p>
+
 # CardEngine
 
 A small [MonoGame](https://monogame.net) engine for card games: cards, hands and decks, players and rules, an animated table, shuffle and flip animations, a card renderer with lean and foil effects, themes, a screen manager, menus, toasts, achievements and an optional LAN session layer. It grew out of the XNA Card Game Starter Kit and now carries several games, and it is meant for future ones.
@@ -43,6 +51,8 @@ Made a game with CardEngine? Open a pull request adding it to this table.
 The engine has no player-visible text of its own: each game supplies its strings and languages.
 
 ## The intro
+
+<p align="center"><img alt="The CardEngine start-up animation: four cards fan out, flip to spell C A R D, and Engine appears" src="docs/intro.gif" width="720"></p>
 
 Every game that uses CardEngine opens with the same animation, so it is changed here once. Four face-down cards sit fanned in the top third of a green table. One after another they travel to a row and flip to spell C, A, R, D, each caught by a gold glint that sweeps from its top left to its bottom right while the word *Engine* appears beneath, with the engine version in the corner. Any key, click or touch skips it.
 
@@ -95,6 +105,10 @@ Then:
 ### Working on the engine and a game together
 
 Clone this repo next to your game (`CartBlanche/CardEngine` beside `CartBlanche/MyGame`) and reference the projects instead of the packages. Blackjack, Blank, Warlords and Royal Flush Rush all do this with relative paths, for example `..\..\..\..\..\CardEngine\1-Framework\CardEngine.csproj`.
+
+## Logo files
+
+`branding/make-logos.py` builds the logos, the package icon and the social preview with ImageMagick and the engine's Libre Baskerville font. `docs/intro.gif` is a capture of the real intro running (30 frames a second, scaled down).
 
 ## Build and test
 
