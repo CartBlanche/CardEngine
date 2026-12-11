@@ -25,6 +25,12 @@ namespace Blank
         /// </summary>
         public BlankGame()
         {
+            // Velvet Noir ships with CardEngine: a dark velvet table and a gold accent palette.
+            // Swap it for your own UiTheme (see UiThemeCatalog) to restyle the whole game.
+            UiThemeCatalog.Register(UiTheme.VelvetNoir);
+            UiThemeCatalog.SetDefault(UiTheme.VelvetNoirId);
+            UiThemeCatalog.Select(UiTheme.VelvetNoirId);
+
             graphicsDeviceManager = new GraphicsDeviceManager(this);
 
             Content.RootDirectory = "Content";

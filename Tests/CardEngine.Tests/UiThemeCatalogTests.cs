@@ -3,6 +3,13 @@ namespace CardEngine.Tests
     [Collection("UiThemeCatalog")] // the catalog is static, so these tests must not run in parallel with each other
     public class UiThemeCatalogTests
     {
+        [Fact]
+        public void VelvetNoir_BuiltIn_HasIdAndTableArt()
+        {
+            Assert.Equal(UiTheme.VelvetNoirId, UiTheme.VelvetNoir.Id);
+            Assert.Equal("Images/Themes/VelvetNoir/table", UiTheme.VelvetNoir.TableTexture);
+        }
+
         private static UiTheme Make(string id) => new UiTheme(id, "Name_" + id, UiPalette.Classic);
 
         [Fact]

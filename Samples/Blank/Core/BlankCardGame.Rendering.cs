@@ -16,7 +16,7 @@ namespace Blank
     {
         /// <summary>
         /// Renders all game-owned visuals for this frame.
-        /// The table (BlankTable) is drawn automatically as a Game.Component;
+        /// The table (GameTable) is drawn automatically as a Game.Component;
         /// add card and UI rendering here.
         /// </summary>
         public void Draw(GameTime gameTime)

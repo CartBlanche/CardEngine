@@ -38,11 +38,12 @@ namespace Blank
                 CardEngine.CardValue.NonJokers,     // Card values to use
                 BlankConstants.MinPlayers,              // Minimum players
                 BlankConstants.MaxPlayers,              // Maximum players
-                new BlankTable(
+                new GameTable(
                     tableBounds,
                     new Vector2(tableBounds.Width * 0.5f, tableBounds.Height * 0.15f),
                     BlankConstants.MaxPlayers,
                     index => new Vector2((tableBounds.Width / (BlankConstants.MaxPlayers + 1f)) * (index + 1), tableBounds.Height * 0.62f),
+                    "",
                     screenManager.Game,
                     screenManager.SpriteBatch,
                     screenManager.GlobalTransformation),

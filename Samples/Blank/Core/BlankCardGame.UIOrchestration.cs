@@ -21,12 +21,10 @@ namespace Blank
         /// </summary>
         public void Initialize()
         {
-            // Uncomment when card images are added to Content.mgcb.
-            // base.LoadContent() loads all 52 card face textures and the card-back
-            // (CardBack_Blue.png) from Content/Images/Cards/ — required for
-            // AnimatedCardsGameComponent and AnimatedHandGameComponent to render.
-            //
-            // base.LoadContent();
+            // Loads the 54 card faces and the card back (CardBack_Blue) from Content/Images/Cards,
+            // plus the table. CardEngine ships the card art and the Velvet Noir table; Content.mgcb
+            // already references them. Needed by AnimatedCardsGameComponent and AnimatedHandGameComponent.
+            base.LoadContent();
 
             // TODO: Create and wire UI components — buttons, score labels, etc.
             //

@@ -78,7 +78,7 @@ namespace Blank
 
         public override void Draw(GameTime gameTime)
         {
-            ScreenManager.GraphicsDevice.Clear(ClearOptions.Target, Color.DarkGreen, 0, 0);
+            // The table (a game component) has already drawn the Velvet Noir background; do not clear over it.
 
             // Draw your game here
             cardGame?.Draw(gameTime);

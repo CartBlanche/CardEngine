@@ -87,3 +87,293 @@
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor
 /build:../../../2-Core/Content/Fonts/Intro/CardEngineIntro.spritefont;Fonts/CardEngineIntro.spritefont
+
+#begin ../../../2-Core/Content/Images/Cards/CardBack_Blue.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/CardBack_Blue.png;Images/Cards/CardBack_Blue.png
+
+#begin ../../../2-Core/Content/Images/Cards/CardBack_Red.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/CardBack_Red.png;Images/Cards/CardBack_Red.png
+
+#begin ../../../2-Core/Content/Images/Cards/ClubAce.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/ClubAce.png;Images/Cards/ClubAce.png
+
+#begin ../../../2-Core/Content/Images/Cards/ClubEight.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/ClubEight.png;Images/Cards/ClubEight.png
+
+#begin ../../../2-Core/Content/Images/Cards/ClubFive.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/ClubFive.png;Images/Cards/ClubFive.png
+
+#begin ../../../2-Core/Content/Images/Cards/ClubFour.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/ClubFour.png;Images/Cards/ClubFour.png
+
+#begin ../../../2-Core/Content/Images/Cards/ClubJack.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/ClubJack.png;Images/Cards/ClubJack.png
+
+#begin ../../../2-Core/Content/Images/Cards/ClubKing.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/ClubKing.png;Images/Cards/ClubKing.png
+
+#begin ../../../2-Core/Content/Images/Cards/ClubNine.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/ClubNine.png;Images/Cards/ClubNine.png
+
+#begin ../../../2-Core/Content/Images/Cards/ClubQueen.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/ClubQueen.png;Images/Cards/ClubQueen.png
+
+#begin ../../../2-Core/Content/Images/Cards/ClubSeven.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/ClubSeven.png;Images/Cards/ClubSeven.png
+
+#begin ../../../2-Core/Content/Images/Cards/ClubSix.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/ClubSix.png;Images/Cards/ClubSix.png
+
+#begin ../../../2-Core/Content/Images/Cards/ClubTen.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/ClubTen.png;Images/Cards/ClubTen.png
+
+#begin ../../../2-Core/Content/Images/Cards/ClubThree.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/ClubThree.png;Images/Cards/ClubThree.png
+
+#begin ../../../2-Core/Content/Images/Cards/ClubTwo.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/ClubTwo.png;Images/Cards/ClubTwo.png
+
+#begin ../../../2-Core/Content/Images/Cards/DiamondAce.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/DiamondAce.png;Images/Cards/DiamondAce.png
+
+#begin ../../../2-Core/Content/Images/Cards/DiamondEight.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/DiamondEight.png;Images/Cards/DiamondEight.png
+
+#begin ../../../2-Core/Content/Images/Cards/DiamondFive.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/DiamondFive.png;Images/Cards/DiamondFive.png
+
+#begin ../../../2-Core/Content/Images/Cards/DiamondFour.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/DiamondFour.png;Images/Cards/DiamondFour.png
+
+#begin ../../../2-Core/Content/Images/Cards/DiamondJack.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/DiamondJack.png;Images/Cards/DiamondJack.png
+
+#begin ../../../2-Core/Content/Images/Cards/DiamondKing.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/DiamondKing.png;Images/Cards/DiamondKing.png
+
+#begin ../../../2-Core/Content/Images/Cards/DiamondNine.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/DiamondNine.png;Images/Cards/DiamondNine.png
+
+#begin ../../../2-Core/Content/Images/Cards/DiamondQueen.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/DiamondQueen.png;Images/Cards/DiamondQueen.png
+
+#begin ../../../2-Core/Content/Images/Cards/DiamondSeven.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/DiamondSeven.png;Images/Cards/DiamondSeven.png
+
+#begin ../../../2-Core/Content/Images/Cards/DiamondSix.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/DiamondSix.png;Images/Cards/DiamondSix.png
+
+#begin ../../../2-Core/Content/Images/Cards/DiamondTen.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/DiamondTen.png;Images/Cards/DiamondTen.png
+
+#begin ../../../2-Core/Content/Images/Cards/DiamondThree.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/DiamondThree.png;Images/Cards/DiamondThree.png
+
+#begin ../../../2-Core/Content/Images/Cards/DiamondTwo.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/DiamondTwo.png;Images/Cards/DiamondTwo.png
+
+#begin ../../../2-Core/Content/Images/Cards/FirstJoker.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/FirstJoker.png;Images/Cards/FirstJoker.png
+
+#begin ../../../2-Core/Content/Images/Cards/HeartAce.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/HeartAce.png;Images/Cards/HeartAce.png
+
+#begin ../../../2-Core/Content/Images/Cards/HeartEight.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/HeartEight.png;Images/Cards/HeartEight.png
+
+#begin ../../../2-Core/Content/Images/Cards/HeartFive.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/HeartFive.png;Images/Cards/HeartFive.png
+
+#begin ../../../2-Core/Content/Images/Cards/HeartFour.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/HeartFour.png;Images/Cards/HeartFour.png
+
+#begin ../../../2-Core/Content/Images/Cards/HeartJack.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/HeartJack.png;Images/Cards/HeartJack.png
+
+#begin ../../../2-Core/Content/Images/Cards/HeartKing.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/HeartKing.png;Images/Cards/HeartKing.png
+
+#begin ../../../2-Core/Content/Images/Cards/HeartNine.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/HeartNine.png;Images/Cards/HeartNine.png
+
+#begin ../../../2-Core/Content/Images/Cards/HeartQueen.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/HeartQueen.png;Images/Cards/HeartQueen.png
+
+#begin ../../../2-Core/Content/Images/Cards/HeartSeven.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/HeartSeven.png;Images/Cards/HeartSeven.png
+
+#begin ../../../2-Core/Content/Images/Cards/HeartSix.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/HeartSix.png;Images/Cards/HeartSix.png
+
+#begin ../../../2-Core/Content/Images/Cards/HeartTen.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/HeartTen.png;Images/Cards/HeartTen.png
+
+#begin ../../../2-Core/Content/Images/Cards/HeartThree.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/HeartThree.png;Images/Cards/HeartThree.png
+
+#begin ../../../2-Core/Content/Images/Cards/HeartTwo.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/HeartTwo.png;Images/Cards/HeartTwo.png
+
+#begin ../../../2-Core/Content/Images/Cards/SecondJoker.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SecondJoker.png;Images/Cards/SecondJoker.png
+
+#begin ../../../2-Core/Content/Images/Cards/SpadeAce.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SpadeAce.png;Images/Cards/SpadeAce.png
+
+#begin ../../../2-Core/Content/Images/Cards/SpadeEight.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SpadeEight.png;Images/Cards/SpadeEight.png
+
+#begin ../../../2-Core/Content/Images/Cards/SpadeFive.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SpadeFive.png;Images/Cards/SpadeFive.png
+
+#begin ../../../2-Core/Content/Images/Cards/SpadeFour.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SpadeFour.png;Images/Cards/SpadeFour.png
+
+#begin ../../../2-Core/Content/Images/Cards/SpadeJack.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SpadeJack.png;Images/Cards/SpadeJack.png
+
+#begin ../../../2-Core/Content/Images/Cards/SpadeKing.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SpadeKing.png;Images/Cards/SpadeKing.png
+
+#begin ../../../2-Core/Content/Images/Cards/SpadeNine.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SpadeNine.png;Images/Cards/SpadeNine.png
+
+#begin ../../../2-Core/Content/Images/Cards/SpadeQueen.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SpadeQueen.png;Images/Cards/SpadeQueen.png
+
+#begin ../../../2-Core/Content/Images/Cards/SpadeSeven.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SpadeSeven.png;Images/Cards/SpadeSeven.png
+
+#begin ../../../2-Core/Content/Images/Cards/SpadeSix.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SpadeSix.png;Images/Cards/SpadeSix.png
+
+#begin ../../../2-Core/Content/Images/Cards/SpadeTen.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SpadeTen.png;Images/Cards/SpadeTen.png
+
+#begin ../../../2-Core/Content/Images/Cards/SpadeThree.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SpadeThree.png;Images/Cards/SpadeThree.png
+
+#begin ../../../2-Core/Content/Images/Cards/SpadeTwo.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:../../../2-Core/Content/Images/Cards/SpadeTwo.png;Images/Cards/SpadeTwo.png
+
+#begin ../../../2-Core/Content/Images/Themes/VelvetNoir/table.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:TextureFormat=Color
+/build:../../../2-Core/Content/Images/Themes/VelvetNoir/table.png;Images/Themes/VelvetNoir/table.png
+
