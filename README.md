@@ -1,10 +1,4 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="branding/logo-dark.png">
-    <source media="(prefers-color-scheme: light)" srcset="branding/logo-light.png">
-    <img alt="CardEngine" src="branding/logo-dark.png" width="640">
-  </picture>
-</p>
+<p align="center"><img alt="The CardEngine start-up animation: four cards fan out, flip to spell C A R D, and Engine appears" src="docs/intro.gif" width="720"></p>
 
 # CardEngine
 
@@ -50,9 +44,7 @@ Made a game with CardEngine? Open a pull request adding it to this table.
 
 The engine has no player-visible text of its own: each game supplies its strings and languages.
 
-## The intro
-
-<p align="center"><img alt="The CardEngine start-up animation: four cards fan out, flip to spell C A R D, and Engine appears" src="docs/intro.gif" width="720"></p>
+## The Intro
 
 Every game that uses CardEngine opens with the same animation, so it is changed here once. Four face-down cards sit fanned in the top third of a green table. One after another they travel to a row and flip to spell C, A, R, D, each caught by a gold glint that sweeps from its top left to its bottom right while the word *Engine* appears beneath, with the engine version in the corner. Any key, click or touch skips it.
 
