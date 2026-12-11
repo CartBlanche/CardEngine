@@ -1,0 +1,11 @@
+<Solution>
+  <Project Path="../1-Framework/CardEngine.csproj" />
+  <Project Path="../2-Core/CardEngine.Core.csproj" />
+  <Folder Name="/Blank/">
+    <Project Path="Blank/Core/Blank.Core.csproj" />
+    <Project Path="Blank/Desktop/Blank.csproj" />
+    <Project Path="Blank/Android/Blank.csproj" />
+    <Project Path="Blank/iOS/Blank.csproj" />
+    <Project Path="Blank/Windows/Blank.csproj" />
+  </Folder>
+</Solution>

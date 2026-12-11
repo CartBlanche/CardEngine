@@ -10,8 +10,8 @@ Status: **1.0.0-preview.1**, not published yet. Verified on Desktop; Blackjack a
 
 | Game | Notes |
 |---|---|
-| **Blackjack** | The reference game, up to 5 seats with LAN play and six table themes. Lives in [CartBlanche/MonoGame-Samples](https://github.com/CartBlanche/MonoGame-Samples/tree/main/CardsStarterKit). |
-| **Blank** | The empty starting point for a new card game. Same place as Blackjack (`3-Games/Blank`). |
+| **Blackjack** | The reference game, up to 5 seats with LAN play and six table themes. Lives in [CartBlanche/MonoGame-Samples](https://github.com/CartBlanche/MonoGame-Samples/tree/main/Blackjack). |
+| **Blank** | The empty starting point for a new card game. It lives in this repo, in [`Samples/Blank`](Samples/Blank). |
 | **Warlords** | A card battler with 3D card quads, in development ([CartBlanche/Warlords](https://github.com/CartBlanche/Warlords)). |
 | **Royal Flush Rush** | A poker grid game ([itch.io](https://softsavage.itch.io/royal-flush-rush), [CartBlanche/RoyalFlushRush](https://github.com/CartBlanche/RoyalFlushRush)). It keeps its own foil shader for the grid. |
 
@@ -96,7 +96,7 @@ Then:
 
 ### Working on the engine and a game together
 
-Clone this repo next to your game (`CartBlanche/CardEngine` beside `CartBlanche/MyGame`) and reference the projects instead of the packages. Blackjack, Blank, Warlords and Royal Flush Rush all do this with relative paths, for example `..\..\..\..\..\CardEngine\1-Framework\CardEngine.csproj`.
+Clone this repo next to your game (`CartBlanche/CardEngine` beside `CartBlanche/MyGame`) and reference the projects instead of the packages. Blackjack, Warlords and Royal Flush Rush all do this with relative paths, for example `..\..\..\CardEngine\1-Framework\CardEngine.csproj`; Blank sits inside this repo and references the projects directly.
 
 ## Build and test
 
