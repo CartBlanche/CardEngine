@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="1-Framework/CardEngine.csproj" />
+  <Project Path="2-Core/CardEngine.Core.csproj" />
+  <Folder Name="/Tests/">
+    <Project Path="Tests/CardEngine.Tests/CardEngine.Tests.csproj" />
+  </Folder>
+</Solution>

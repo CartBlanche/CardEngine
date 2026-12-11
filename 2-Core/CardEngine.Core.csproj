@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>CardEngine.Core</RootNamespace>
+    <AssemblyName>CardEngine.Core</AssemblyName>
+    <AssemblyTitle>CardEngine Core</AssemblyTitle>
+    <AssemblyProduct>CardEngine Core</AssemblyProduct>
+    <AssemblyDescription>Shared screen management, audio, and UI framework for card games built on MonoGame.</AssemblyDescription>
+    <AssemblyCompany>MonoGame Foundation</AssemblyCompany>
+    <Authors>CartBlanche</Authors>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*">
+      <PrivateAssets>All</PrivateAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\1-Framework\CardEngine.csproj" />
+    <PackageReference Include="MonoGame.Xna.Framework.Net" Version="1.0.0-preview.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Screens/Templates/**/*.cs" />
+  </ItemGroup>
+</Project>
