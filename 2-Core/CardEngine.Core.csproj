@@ -10,6 +10,8 @@
     <AssemblyCompany>MonoGame Foundation</AssemblyCompany>
     <Authors>CartBlanche</Authors>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <PackageId>CartBlanche.CardEngine.Core</PackageId>
+    <Description>Shared screens, audio, UI and networking glue for CardEngine card games built on MonoGame.</Description>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*">
@@ -18,7 +20,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\1-Framework\CardEngine.csproj" />
-    <PackageReference Include="MonoGame.Xna.Framework.Net" Version="1.0.0-preview.1" />
+    <PackageReference Include="MonoGame.Xna.Framework.Net" Version="1.0.0-preview.2" />
   </ItemGroup>
   <ItemGroup>
     <Compile Remove="Screens/Templates/**/*.cs" />
