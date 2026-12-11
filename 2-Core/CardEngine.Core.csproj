@@ -7,9 +7,7 @@
     <AssemblyTitle>CardEngine Core</AssemblyTitle>
     <AssemblyProduct>CardEngine Core</AssemblyProduct>
     <AssemblyDescription>Shared screen management, audio, and UI framework for card games built on MonoGame.</AssemblyDescription>
-    <AssemblyCompany>MonoGame Foundation</AssemblyCompany>
     <Authors>CartBlanche</Authors>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <PackageId>CartBlanche.CardEngine.Core</PackageId>
     <Description>Shared screens, audio, UI and networking glue for CardEngine card games built on MonoGame.</Description>
   </PropertyGroup>

@@ -4,7 +4,7 @@
 // The CardEngine start-up intro: four face-down cards sit fanned out in the top third
 // of a dark velvet table. One after another (a wave, left to right) each card travels
 // to its place in the line and flips over to show its letter, C, A, R, D. As a card
-// lands a foil sheen sweeps across it, and the word ENGINE appears underneath letter
+// lands a foil sheen sweeps across it, and the word Engine appears underneath letter
 // by letter as the sheen moves along the line. It then hands over to the game's first
 // screens, the same way SplashScreen does, and any key, click or touch skips it.
 //
@@ -26,8 +26,8 @@ namespace CardEngine.Core
     public class CardEngineIntroScreen : GameScreen
     {
         private const string Word = "CARD";
-        private const string Subtitle = "ENGINE";
-        private const float SubtitleScale = 2.6f, SubtitleSpacing = 34f;
+        private const string Subtitle = "Engine";
+        private const float SubtitleSpacing = 12f;
         private const int FaceWidth = 220, FaceHeight = 308;
 
         // Timeline, in seconds.
@@ -36,7 +36,9 @@ namespace CardEngine.Core
         private const float WaveStagger = 0.4f;      // each next card sets off this much later
         private const float TravelTime = 1.1f;       // one card's trip to the line
         private const float SweepTime = 0.7f;        // the foil crossing a landed card
-        private const float EndTime = 5.3f;
+        private const float HoldTime = 1.2f;         // the finished title stays this long before the intro ends
+        private const float LastAnimationEnd = WaveStart + 3 * WaveStagger + TravelTime + SweepTime + 0.2f;   // the last sheen and the last Engine letter
+        private const float EndTime = LastAnimationEnd + HoldTime;
 
         private static readonly Color Gold = new Color(0xE6, 0xC7, 0x5A);
         private static readonly Color Cream = new Color(0xFB, 0xF8, 0xEF);
@@ -53,6 +55,7 @@ namespace CardEngine.Core
         private Texture2D back;
         private Texture2D rule;
         private SpriteFont subtitleFont;
+        private readonly string versionText = "v" + EngineInfo.Version;
         private readonly CardPose[] poses = { new CardPose(), new CardPose(), new CardPose(), new CardPose() };
         private readonly CardDrawEffects[] effects = new CardDrawEffects[4];
         private readonly Action endBatch, beginBatch;
@@ -64,8 +67,14 @@ namespace CardEngine.Core
         private bool completed;
         private bool loaded;
 
-        /// <summary>Optional content asset name of the font for ENGINE (for example a serif); null uses the screen manager's bold font.</summary>
+        /// <summary>Optional content asset name of the font for Engine (for example a serif); null uses the screen manager's bold font.</summary>
         public string SubtitleFontAsset { get; set; }
+
+        /// <summary>
+        /// How much Engine is scaled. Leave it at 1 and supply a font built at about 56 points for sharp letters; the default
+        /// font is small, so with it Engine is scaled up and looks soft.
+        /// </summary>
+        public float SubtitleScale { get; set; } = 2.6f;
 
         /// <param name="onComplete">Factory for the screens to push when the intro ends, as in <see cref="SplashScreen"/>.</param>
         public CardEngineIntroScreen(Func<GameScreen[]> onComplete)
@@ -124,7 +133,7 @@ namespace CardEngine.Core
             base.Update(gameTime, otherScreenHasFocus, coveredByOtherScreen);
             if (!loaded || completed || coveredByOtherScreen) return;
 
-            time += (float)gameTime.ElapsedGameTime.TotalSeconds;
+            time += Math.Min((float)gameTime.ElapsedGameTime.TotalSeconds, 0.05f);   // a load hitch must not skip the start
             if (time >= EndTime) Complete();
         }
 
@@ -183,7 +192,7 @@ namespace CardEngine.Core
             const float fanRadius = 460f, fanStep = 0.17f;
             var fanPivot = new Vector2(ScreenManager.BASE_BUFFER_WIDTH / 2f, 135f + fanRadius);   // the fan's cards sit in the top third
 
-            float reveal = 0f;   // how far the sheen has got along the line, 0 to 1: it uncovers ENGINE
+            float reveal = 0f;   // how far the sheen has got along the line, 0 to 1: it uncovers Engine
 
             for (int i = 0; i < 4; i++)
             {
@@ -230,11 +239,22 @@ namespace CardEngine.Core
             }
 
             DrawSubtitle(sb, reveal);
+            DrawVersion(sb);
             sb.End();
             base.Draw(gameTime);
         }
 
-        // ENGINE appears letter by letter, each as the sheen (reveal, 0 to 1 along the line) passes its place.
+        // The engine version in the bottom right corner, inside the table's gold frame.
+        private void DrawVersion(SpriteBatch sb)
+        {
+            float a = Smooth((time - 0.6f) / 0.6f) * TransitionAlpha * 0.8f;
+            SpriteFont font = ScreenManager.RegularFont ?? ScreenManager.Font;
+            Vector2 size = font.MeasureString(versionText);
+            var at = new Vector2(ScreenManager.BASE_BUFFER_WIDTH - 44f - size.X, ScreenManager.BASE_BUFFER_HEIGHT - 40f - size.Y);
+            sb.DrawString(font, versionText, at, Gold * a);
+        }
+
+        // Engine appears letter by letter, each as the sheen (reveal, 0 to 1 along the line) passes its place.
         private void DrawSubtitle(SpriteBatch sb, float reveal)
         {
             if (reveal <= 0f) return;

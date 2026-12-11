@@ -6,12 +6,7 @@
     <AssemblyTitle>CardEngine</AssemblyTitle>
     <AssemblyProduct>CardEngine</AssemblyProduct>
     <AssemblyDescription></AssemblyDescription>
-    <AssemblyCompany>Microsoft</AssemblyCompany>
-    <AssemblyCopyright>Copyright © Microsoft 2010</AssemblyCopyright>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
     <Authors>CartBlanche</Authors>
-    <Company>MonoGame Foundation</Company>
-    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <PackageId>CartBlanche.CardEngine</PackageId>
     <Description>Game-agnostic card game framework for MonoGame: cards, hands, decks, players, rules, table, themes, screen manager and card effects including the foil quad.</Description>
   </PropertyGroup>
