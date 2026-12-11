@@ -190,7 +190,7 @@ namespace CardEngine.Core
             float lineLeft = (ScreenManager.BASE_BUFFER_WIDTH - (4 * cardW + 3 * gap)) / 2f + cardW / 2f;
             const float lineY = 300f;
             const float fanRadius = 460f, fanStep = 0.17f;
-            var fanPivot = new Vector2(ScreenManager.BASE_BUFFER_WIDTH / 2f, 135f + fanRadius);   // the fan's cards sit in the top third
+            var fanPivot = new Vector2(ScreenManager.BASE_BUFFER_WIDTH / 2f, 175f + fanRadius);   // the fan's cards sit in the top third
 
             float reveal = 0f;   // how far the sheen has got along the line, 0 to 1: it uncovers Engine
 
@@ -266,14 +266,14 @@ namespace CardEngine.Core
             float x = (ScreenManager.BASE_BUFFER_WIDTH - width) / 2f;
             float ruleAlpha = Smooth((reveal - 0.7f) / 0.3f) * TransitionAlpha;
             if (ruleAlpha > 0f)
-                sb.Draw(rule, new Rectangle(ScreenManager.BASE_BUFFER_WIDTH / 2 - 260, 612, 520, 2), Color.White * ruleAlpha);
+                sb.Draw(rule, new Rectangle(ScreenManager.BASE_BUFFER_WIDTH / 2 - 260, 582, 520, 2), Color.White * ruleAlpha);
             for (int i = 0; i < subtitleLetters.Length; i++)
             {
                 float centre = (i + 0.5f) / subtitleLetters.Length;
                 float a = Smooth((reveal - centre) / 0.12f + 0.5f) * TransitionAlpha;
                 if (a > 0f)
                 {
-                    var at = new Vector2(x, 510f + (1f - a) * 14f);
+                    var at = new Vector2(x, 480f + (1f - a) * 14f);
                     sb.DrawString(font, subtitleLetters[i], at, Gold * a, 0f, Vector2.Zero, SubtitleScale, SpriteEffects.None, 0f);
                 }
                 x += subtitleWidths[i];
