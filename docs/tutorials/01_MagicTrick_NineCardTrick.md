@@ -87,6 +87,25 @@ Nothing to copy. Blank already references the 54 card faces, the two card backs 
 
 The game below uses the `"Blue"` theme, which selects `CardBack_Blue.png`.
 
+### Step 1.3: A Map of the Engine
+
+Before writing code, here are the handful of CardEngine types this tutorial uses, and what each one is for. You will meet every one of them again, so treat this as a map to come back to.
+
+| Type | What it is | Where this game uses it |
+|------|------------|-------------------------|
+| `CardsGame` | The base class of every game. It owns the players, the deck (`dealer`), the list of rules and the game loop. | `MagicTrickCardGame` inherits from it |
+| `TraditionalCard` | One playing card: a suit and a value. It holds no position and no picture. | The nine cards on the table |
+| `CardPacket` and `Hand` | A pile of cards. The `dealer` is a `CardPacket` (the deck); a `Hand` is a pile a player or the table holds. A card is in exactly one pile at a time. | The deck, and the nine table cards |
+| `Player` | A named participant with a `Hand`. | `MagicTrickPlayer` |
+| `GameRule` | A small class whose `Check()` runs every frame and fires an event when its condition is met. | `CardSelectionRule`, `RevealRule` |
+| `AnimatedCardsGameComponent` | The picture of one card on screen: position, rotation, face up or down, and animations. This is a MonoGame component, separate from the `TraditionalCard` it shows. | One per table card |
+| `ICardDealAnimation` | How a card flies out of the deck, lands and flips. | `DealAnimation.Deal` and `Collect` |
+| `RiffleShuffleAnimation` | The shuffle you see (the order of the cards is decided separately, by `CardPacket.Shuffle`). | The start of every trick |
+| `InputState` | One place to ask about mouse, touch, keyboard and gamepad. | `PileSelector` |
+| `ScreenManager` and `GameScreen` | The stack of screens (intro, menu, game, pause). | `MagicTrickGameplayScreen` |
+
+Keep one idea in mind throughout: **the model and the picture are separate.** A `TraditionalCard` in a `Hand` is the model (what the rules look at). An `AnimatedCardsGameComponent` is the picture (what the player sees). The game keeps the two in step: when it moves a card in the model, it also animates the picture.
+
 ---
 
 ## Part 2: Define Game State
@@ -157,6 +176,10 @@ That's it. We inherit from `Player` (which gives us Name, Game, Hand), track the
 ---
 
 ## Part 4: Create Game Rules
+
+> **About compiling.** The rules and the pile selector below refer to `MagicTrickCardGame`, which you write in Part 5. The project will not build cleanly until Part 5 is in place, so do not worry about red squiggles yet. Type the files in order, and build for the first time at the start of Part 7.
+
+A **rule**, in CardEngine, is a tiny class that watches the game and tells you when something has happened. It does not change the game itself: it raises an event, and the game decides what to do about it. That keeps "what happened" and "what we do about it" in different places.
 
 ### Step 4.1: Card Selection Rule
 
@@ -770,6 +793,8 @@ Now the fun part: dealing cards and rearranging them. Nothing here just appears.
             }
         }
 ```
+
+**Shuffling has two halves.** `dealer.Shuffle()` is the engine's `CardPacket` method: it puts the cards in a new random order straight away, in the model. `RiffleShuffleAnimation` only draws a shuffle; it never changes the order. The game does the real shuffle first, hands the already-shuffled cards to the animation, and deals when `OnAnimationComplete` fires. If you ever want a different look, such as `OverhandShuffleAnimation`, swap the animation and nothing else changes.
 
 The key: `RearrangeCards()` does the maths. We split into 3 piles (by column), then place the selected pile in the middle of the new arrangement. Do this twice, and the selected card is guaranteed to be at index 4.
 
@@ -1427,12 +1452,12 @@ You built a complete card game from scratch using the framework. Here's what you
 
 ## What's Next?
 
-Now that you understand the basics, check out the Gin Rummy tutorial to learn:
-- Larger hand management (10 cards)
-- Meld detection (combinations of cards)
-- NPC opponents with AI
-- Scoring systems
-- Turn-based gameplay
+Now that you understand the basics, move on to the Gin Rummy tutorial. It builds on everything here and adds:
+- Hands of cards drawn as a fan, and drag and drop (mouse and touch) to rearrange them
+- Meld detection (combinations of cards) and scoring
+- NPC opponents with AI, and turn-based play
+- Piles you tap or drag from, and a stock that is reshuffled when it runs out
+- Its own browser (WebGL) build for itch.io
 
 Happy coding!
 
