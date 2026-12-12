@@ -122,6 +122,22 @@ namespace CardEngine.Core
                     OnSelectEntry(selectedEntry, player);
                 }
 
+                // A finger on a desktop-class platform (a phone's browser): the mouse state does not see touch,
+                // the unified pointer does. A tap is a press and a release on the same entry.
+                if (inputState.PointerSource == PointerSource.Touch && inputState.PointerReleased)
+                {
+                    Point pressed = new Point((int)inputState.PointerPressPosition.X, (int)inputState.PointerPressPosition.Y);
+                    Point released = new Point((int)inputState.PointerReleasePosition.X, (int)inputState.PointerReleasePosition.Y);
+                    for (int i = 0; i < menuEntries.Count; i++)
+                    {
+                        if (menuEntries[i].Destination.Contains(pressed) && menuEntries[i].Destination.Contains(released))
+                        {
+                            OnSelectEntry(i, PlayerIndex.One);
+                            return;
+                        }
+                    }
+                }
+
                 // Update selectedEntry based on mouse hover (for hover highlight)
                 Point cursorLocation = new Point((int)inputState.CurrentCursorLocation.X, (int)inputState.CurrentCursorLocation.Y);
                 for (int i = 0; i < menuEntries.Count; i++)

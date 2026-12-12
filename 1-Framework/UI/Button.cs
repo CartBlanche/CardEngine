@@ -128,7 +128,19 @@ namespace CardEngine
         {
             bool clicked = false;
 
-            if (UIUtility.IsDesktop)
+            if (UIUtility.IsDesktop && input.PointerSource == PointerSource.Touch)
+            {
+                // A finger on a desktop-class platform (a phone's browser): the unified pointer carries touch,
+                // where the mouse state does not. A tap is a press and a release on the button.
+                isHovered = false;
+                isPressed = input.PointerDown && HitTest(input.PointerPosition);
+
+                if (input.PointerReleased && HitTest(input.PointerPressPosition) && HitTest(input.PointerReleasePosition))
+                {
+                    clicked = true;
+                }
+            }
+            else if (UIUtility.IsDesktop)
             {
                 bool hit = HitTest(input.CurrentCursorLocation);
                 isHovered = hit;
