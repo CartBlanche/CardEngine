@@ -11,6 +11,6 @@
     <Description>Game-agnostic card game framework for MonoGame: cards, hands, decks, players, rules, table, themes, screen manager and card effects including the foil quad.</Description>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*" PrivateAssets="all"/>
+    <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" PrivateAssets="all"/>
   </ItemGroup>
 </Project>
