@@ -4,7 +4,7 @@
 
 A small [MonoGame](https://monogame.net) engine for card games: cards, hands and decks, players and rules, an animated table, shuffle and flip animations, a card renderer with lean and foil effects, themes, a screen manager, menus, toasts, achievements and an optional LAN session layer. It grew out of the XNA Card Game Starter Kit and now carries several games, and it is meant for future ones.
 
-Status: **1.0.0-preview.1**, not published yet. Verified on Desktop; Blackjack also has Android, iOS and Windows heads.
+Status: **1.0.0-preview.2**, not published yet. Verified on Desktop; Blackjack also has Android, iOS and Windows heads.
 
 ## Games using CardEngine
 
@@ -83,8 +83,8 @@ The engine does not bring a MonoGame platform package with it. Your game head re
 <ItemGroup>
   <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*" />       <!-- or your platform's -->
   <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.*" />
-  <PackageReference Include="CartBlanche.CardEngine" Version="1.0.0-preview.1" />
-  <PackageReference Include="CartBlanche.CardEngine.Core" Version="1.0.0-preview.1" />
+  <PackageReference Include="CartBlanche.CardEngine" Version="1.0.0-preview.2" />
+  <PackageReference Include="CartBlanche.CardEngine.Core" Version="1.0.0-preview.2" />
 </ItemGroup>
 ```
 
@@ -108,7 +108,7 @@ dotnet test CardEngine.slnx
 dotnet pack CardEngine.slnx -c Release -o nupkgs
 ```
 
-CI (`.github/workflows/nuget.yml`, the same file VectorEngine uses) builds and tests on Linux, Windows and macOS, packs on every push, and publishes to GitHub Packages when you push a `v*` tag such as `v1.0.0-preview.1`. The package version is `<Version>` in `Directory.Build.props`; a normal build adds a date stamp.
+CI (`.github/workflows/nuget.yml`, the same file VectorEngine uses) builds and tests on Linux, Windows and macOS, packs on every push, and publishes to GitHub Packages when you push a `v*` tag such as `v1.0.0-preview.2`. The package version is `<Version>` in `Directory.Build.props`; a normal build adds a date stamp.
 
 ## Known gaps
 

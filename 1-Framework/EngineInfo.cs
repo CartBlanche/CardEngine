@@ -12,7 +12,7 @@ namespace CardEngine
 {
     public static class EngineInfo
     {
-        /// <summary>The engine version, for example "1.0.0-preview.1" (without the source commit suffix).</summary>
+        /// <summary>The engine version, for example "1.0.0-preview.2" (without the source commit suffix).</summary>
         public static string Version { get; } = ReadVersion();
 
         private static string ReadVersion()
