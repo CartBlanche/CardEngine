@@ -43,6 +43,8 @@ namespace CardEngine.Core
         private const float LastAnimationEnd = WaveStart + 3 * WaveStagger + TravelTime + SweepTime + 0.2f;   // the last sheen and the last Engine letter
         private const float EndTime = LastAnimationEnd + HoldTime;
 
+        private const float StackTop = 220f;   // portrait: where the first landed card starts, on the design canvas
+
         private static readonly Color Gold = new Color(0xE6, 0xC7, 0x5A);
         private static readonly Color Cream = new Color(0xFB, 0xF8, 0xEF);
         private static readonly Color CreamEdge = new Color(0xCF, 0xC6, 0xAA);
@@ -82,6 +84,25 @@ namespace CardEngine.Core
 
         private float subtitleScale = 1f;
 
+        // The layout is drawn on a design canvas, 1280 x 720 for a landscape game and 720 x 1280 for a portrait one (a
+        // game whose BaseScreenSize is taller than wide). The canvas is scaled to fit the base size and centred in it.
+        private bool portrait;
+        private DesignCanvas canvas;
+        private float designW, designH, scale;
+
+        private void LayOut()
+        {
+            Vector2 size = ScreenManager.BaseScreenSize;
+            portrait = DesignCanvas.IsPortrait(size);
+            canvas = DesignCanvas.ForBaseSize(size);
+            designW = canvas.Width;
+            designH = canvas.Height;
+            scale = canvas.Scale;
+        }
+
+        /// <summary>A point on the design canvas, in base screen coordinates.</summary>
+        private Vector2 At(float x, float y) => canvas.At(x, y);
+
         /// <param name="onComplete">Factory for the screens to push when the intro ends, as in <see cref="SplashScreen"/>.</param>
         public CardEngineIntroScreen(Func<GameScreen[]> onComplete)
         {
@@ -105,7 +126,8 @@ namespace CardEngine.Core
             drawer = new CardQuadDrawer(device, ScreenManager.SpriteBatch, fx);
             for (int i = 0; i < 4; i++)
                 faces[i] = BuildFace(device, Word[i], Suits[i]);
-            table = BuildTable(device);
+            LayOut();
+            table = BuildTable(device, (int)ScreenManager.BaseScreenSize.X, (int)ScreenManager.BaseScreenSize.Y);
             back = BuildBack(device);
 
             if (!string.IsNullOrEmpty(SubtitleFontAsset))
@@ -190,22 +212,28 @@ namespace CardEngine.Core
             if (!loaded) return;
 
             SpriteBatch sb = ScreenManager.SpriteBatch;
+            LayOut();
+            Vector2 baseSize = ScreenManager.BaseScreenSize;
             BeginBatch();
-            sb.Draw(table, new Rectangle(0, 0, ScreenManager.BASE_BUFFER_WIDTH, ScreenManager.BASE_BUFFER_HEIGHT), Color.White * TransitionAlpha);
+            sb.Draw(table, new Rectangle(0, 0, (int)baseSize.X, (int)baseSize.Y), Color.White * TransitionAlpha);
 
-            const float cardW = 150f, cardH = cardW * FaceHeight / FaceWidth, gap = 40f;
-            float lineLeft = (ScreenManager.BASE_BUFFER_WIDTH - (4 * cardW + 3 * gap)) / 2f + cardW / 2f;
-            const float lineY = 300f;
+            // Landscape: the cards land in a row. Portrait: they land in a column, with Engine under it.
+            float designCardW = portrait ? 130f : 150f, designGap = portrait ? 24f : 40f;
+            float cardW = designCardW * scale, cardH = cardW * FaceHeight / FaceWidth;
+            float step = (portrait ? designCardW * FaceHeight / FaceWidth : designCardW) + designGap;   // from one landed card to the next, in design units
             const float fanRadius = 460f, fanStep = 0.17f;
-            var fanPivot = new Vector2(ScreenManager.BASE_BUFFER_WIDTH / 2f, 175f + fanRadius);   // the fan's cards sit in the top third
+            Vector2 fanPivot = At(designW / 2f, 175f + fanRadius);   // the fan's cards sit in the top of the screen
+            float fanR = fanRadius * scale;
 
             float reveal = 0f;   // how far the sheen has got along the line, 0 to 1: it uncovers Engine
 
             for (int i = 0; i < 4; i++)
             {
-                float lineX = lineLeft + i * (cardW + gap);
+                Vector2 landing = portrait
+                    ? At(designW / 2f, StackTop + designCardW * FaceHeight / FaceWidth / 2f + i * step)
+                    : At((designW - (4 * designCardW + 3 * designGap)) / 2f + designCardW / 2f + i * step, 300f);
                 float fanAngle = (i - 1.5f) * fanStep;
-                var fanPos = fanPivot + new Vector2((float)Math.Sin(fanAngle), -(float)Math.Cos(fanAngle)) * fanRadius;
+                var fanPos = fanPivot + new Vector2((float)Math.Sin(fanAngle), -(float)Math.Cos(fanAngle)) * fanR;
 
                 float start = WaveStart + i * WaveStagger;
                 float landed = start + TravelTime;
@@ -213,8 +241,8 @@ namespace CardEngine.Core
                 float u = Smooth((time - start) / TravelTime);                  // 0 in the fan, 1 on the line
                 float flip = Smooth((time - start - 0.12f) / (TravelTime * 0.7f));   // 0 face down, 1 face up
 
-                Vector2 pos = Vector2.Lerp(fanPos, new Vector2(lineX, lineY), u);
-                pos.Y -= (1f - drop) * 360f;
+                Vector2 pos = Vector2.Lerp(fanPos, landing, u);
+                pos.Y -= (1f - drop) * 360f * scale;
                 float roll = MathHelper.Lerp(fanAngle, 0f, u);
 
                 // In flight a card rises, so its shadow lengthens.
@@ -257,8 +285,8 @@ namespace CardEngine.Core
             float a = Smooth((time - 0.6f) / 0.6f) * TransitionAlpha * 0.8f;
             SpriteFont font = ScreenManager.RegularFont ?? ScreenManager.Font;
             Vector2 size = font.MeasureString(versionText);
-            var at = new Vector2(ScreenManager.BASE_BUFFER_WIDTH - 44f - size.X, ScreenManager.BASE_BUFFER_HEIGHT - 40f - size.Y);
-            sb.DrawString(font, versionText, at, Gold * a);
+            Vector2 corner = At(designW - 44f, designH - 40f);   // the bottom right corner, inside the frame
+            sb.DrawString(font, versionText, corner - size * scale, Gold * a, 0f, Vector2.Zero, scale, SpriteEffects.None, 0f);
         }
 
         // Engine appears letter by letter, each as the sheen (reveal, 0 to 1 along the line) passes its place.
@@ -270,20 +298,25 @@ namespace CardEngine.Core
             float width = 0f;
             for (int i = 0; i < subtitleWidths.Length; i++) width += subtitleWidths[i];
 
-            float x = (ScreenManager.BASE_BUFFER_WIDTH - width) / 2f;
+            float subtitleY = portrait ? 1060f : 480f;
+            float ruleY = subtitleY + 102f, ruleWidth = portrait ? 440f : 520f;
+            float x = At(designW / 2f, 0f).X - width * scale / 2f;
             float ruleAlpha = Smooth((reveal - 0.7f) / 0.3f) * TransitionAlpha;
             if (ruleAlpha > 0f)
-                sb.Draw(rule, new Rectangle(ScreenManager.BASE_BUFFER_WIDTH / 2 - 260, 582, 520, 2), Color.White * ruleAlpha);
+            {
+                Vector2 ruleAt = At(designW / 2f - ruleWidth / 2f, ruleY);
+                sb.Draw(rule, new Rectangle((int)ruleAt.X, (int)ruleAt.Y, (int)(ruleWidth * scale), Math.Max(1, (int)(2f * scale))), Color.White * ruleAlpha);
+            }
             for (int i = 0; i < subtitleLetters.Length; i++)
             {
                 float centre = (i + 0.5f) / subtitleLetters.Length;
                 float a = Smooth((reveal - centre) / 0.12f + 0.5f) * TransitionAlpha;
                 if (a > 0f)
                 {
-                    var at = new Vector2(x, 480f + (1f - a) * 14f);
-                    sb.DrawString(font, subtitleLetters[i], at, Gold * a, 0f, Vector2.Zero, subtitleScale, SpriteEffects.None, 0f);
+                    var at = new Vector2(x, At(0f, subtitleY).Y + (1f - a) * 14f * scale);
+                    sb.DrawString(font, subtitleLetters[i], at, Gold * a, 0f, Vector2.Zero, subtitleScale * scale, SpriteEffects.None, 0f);
                 }
-                x += subtitleWidths[i];
+                x += subtitleWidths[i] * scale;
             }
         }
 
@@ -301,11 +334,10 @@ namespace CardEngine.Core
         // ----- Drawn-in-code assets -----
 
         /// <summary>The table: a green radial pool of light fading to near black, inside a thin gold frame.</summary>
-        private static Texture2D BuildTable(GraphicsDevice device)
+        private static Texture2D BuildTable(GraphicsDevice device, int w, int h)
         {
-            const int w = 1280, h = 720;
             var data = new Color[w * h];
-            const float cx = 640f, cy = 288f, rx = 1154f, ry = 519f;
+            float cx = w * 0.5f, cy = h * 0.4f, rx = w * 0.9f, ry = h * 0.72f;   // 640, 288, 1154, 519 at 1280 x 720
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
